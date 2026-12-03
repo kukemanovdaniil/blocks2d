@@ -2,4 +2,4 @@ data/
 build/
 build_windows/
 build_linux/
-.vscode/
+.zed/

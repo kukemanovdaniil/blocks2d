@@ -1,11 +1,14 @@
-#include <iostream>
-#include "src/core/engine/Engine.hpp"
+#include "src/engine/Engine.hpp"
+#include "src/engine/log/Log.hpp"
 
-int main() {
-    Engine engine;
+int main()
+{
+    Log::print("Programm started");
     
+    Engine engine;
+
     if (!engine.init()) {
-        std::cerr << "[ENGINE] Fatal error, engine not init" << std::endl;
+        Log::print("Engine init failed");
         return -1;
     }
 
