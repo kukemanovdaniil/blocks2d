@@ -21,8 +21,7 @@
 
 * **From Git (Terminal)**
   ```sh
-  git clone https://github.com/kukemanovdaniil/blocks2d
-  cd blocks2d
+  git clone https://github.com/kukemanovdaniil/blocks2d && cd blocks2d
   ```
 
 * **From GitHub (Web)**
@@ -82,8 +81,7 @@
 
 ### Linux (native)
 ```sh
-cmake -B build_linux -DCMAKE_BUILD_TYPE=Release
-cmake --build build_linux -j$(nproc)
+cmake -B build_linux -DCMAKE_BUILD_TYPE=Release && cmake --build build_linux -j$(nproc)
 ```
 
 ---
@@ -107,8 +105,7 @@ cmake --build build_linux -j$(nproc)
 
 #### 2. Compile
 ```sh
-cmake -B build_windows -DCMAKE_TOOLCHAIN_FILE=win64-toolchain.cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build_windows -j$(nproc)
+cmake -B build_windows -DCMAKE_TOOLCHAIN_FILE=win64-toolchain.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build_windows -j$(nproc)
 ```
 
 ---
