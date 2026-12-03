@@ -6,6 +6,8 @@
 
 > 2D sandbox game. It runs on its own custom engine written in C++
 
+> [!WARNING]
+> **This project is currently being rewritten from scratch**. The information in this README may be outdated and not reflect the current state of the codebase.
 
 
 
