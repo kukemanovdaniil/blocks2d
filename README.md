@@ -9,21 +9,6 @@
 
 
 
-
-
-# About Project
-
-**Blocks2D** is an open-source 2D sandbox game built entirely on a custom, lightweight engine written from scratch in C++
-
-The project started and continues to thrive as a personal endeavor, driven by two core goals
-* **Learning & Experimentation :** Serving as a hands on playground for advanced C++ architecture, engine design, and graphics rendering
-* **Community Asset :** Creating a solid, accessible base game that others can enjoy playing, modding, or using for their own educational and development purposes
-
-
-
-
-
-
 # Installation
 
 ### Binaries (Latest Release)
