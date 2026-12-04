@@ -2,6 +2,8 @@
 
 #include <glad/glad.h>
 #include <memory>
+#include <type_traits>
+#include "filesystem/FileSystem.hpp"
 #include "src/game/states/MenuState.hpp"
 
 Engine::~Engine()
@@ -10,6 +12,8 @@ Engine::~Engine()
     
 bool Engine::init()
 {
+    FileSystem::init();
+    
     m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
     if (!m_window->isValid()) { return false; }
 
