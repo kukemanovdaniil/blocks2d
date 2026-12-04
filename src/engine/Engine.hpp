@@ -5,6 +5,7 @@
 #include "src/engine/state/StateManager.hpp"
 #include "src/engine/ui/UiManager.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
+#include "src/engine/tick/TickManager.hpp"
 
 #include <memory>
 
@@ -19,6 +20,7 @@ public:
 
 private:
     std::unique_ptr<Window> m_window;
+    std::unique_ptr<TickManager> m_tickManager;
     std::unique_ptr<UiManager> m_uiManager;
     std::unique_ptr<StateManager> m_stateManager;
 };
