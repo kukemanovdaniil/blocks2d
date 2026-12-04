@@ -2,4 +2,4 @@
 
 #include <print>
 
-void Log::print(std::string text) { std::println("{}", text); }
+void Log::print(std::string_view text) { std::println("{}", text); }

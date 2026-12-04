@@ -1,6 +1,8 @@
 #pragma once
 
 #include "src/engine/window/Window.hpp"
+#include "src/engine/stateManager/StateManager.hpp"
+
 #include <memory>
 
 class Engine
@@ -14,4 +16,5 @@ public:
 
 private:
     std::unique_ptr<Window> m_window;
+    std::unique_ptr<StateManager> m_stateManager;
 };

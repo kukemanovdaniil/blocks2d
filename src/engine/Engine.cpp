@@ -1,6 +1,7 @@
 #include "Engine.hpp"
 
 #include <glad/glad.h>
+#include "src/game/states/MenuState.hpp"
 
 Engine::~Engine()
 {
@@ -9,20 +10,26 @@ Engine::~Engine()
 bool Engine::init()
 {
     m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
-    
-    return m_window->isValid();
+    if (!m_window->isValid()) { return false; }
+
+    m_stateManager = std::make_unique<StateManager>();
+    m_stateManager->changeState(std::make_unique<MenuState>());
+    m_stateManager->applyPendingAction();
+
+    return true;
 }
     
 void  Engine::run()
 {
     while (!m_window->isShouldClose())
     {
-        m_window->processInput();
-
-        glClearColor(0.5, 0.2, 0.9, 1.0);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-        m_window->swapBuffers();
         m_window->poolEvents();
+        m_window->processInput();
+    
+        m_stateManager->update();
+        m_stateManager->render();
+    
+        m_window->swapBuffers();
+        m_stateManager->applyPendingAction();
     }
 }

@@ -205,10 +205,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(Blocks2d PRIVATE
-            -O3
-            -march=x86-64-v2
-            -funroll-loops
-
+            -O2              
+            -march=x86-64       
+            -mtune=generic         
+            -fno-exceptions   
+            -fno-rtti
+            -fno-math-errno
             -ffunction-sections
             -fdata-sections
         )

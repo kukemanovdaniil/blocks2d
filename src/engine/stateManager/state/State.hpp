@@ -1,5 +1,7 @@
 #pragma once
 
+class StateManager;
+
 class State
 {
 public:
@@ -10,4 +12,7 @@ public:
 
     virtual void update() = 0;
     virtual void render() = 0;
+
+    void setStateManager(StateManager* manager) noexcept { m_stateManager = manager; }
+    protected: StateManager* m_stateManager = nullptr;
 };

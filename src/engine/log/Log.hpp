@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string>
+#include <string_view>
 
 namespace Log
 {
-    void print(std::string text);
+    void print(std::string_view text);
 }
