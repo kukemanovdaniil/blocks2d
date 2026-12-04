@@ -1,6 +1,6 @@
 #pragma once
 
-class GLFWwindow;
+struct GLFWwindow;
 
 class Window
 {
@@ -17,6 +17,7 @@ public:
     void processInput() const;
 
     bool isValid();
+    [[nodiscard]] GLFWwindow* getNativeWindow() const noexcept;
     
 private:
     void createWindow(unsigned int width, unsigned int height, const char* title);

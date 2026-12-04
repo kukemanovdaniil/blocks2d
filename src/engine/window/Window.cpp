@@ -74,3 +74,8 @@ bool Window::isValid()
 {
     return m_isInitialized;
 }
+
+GLFWwindow* Window::getNativeWindow() const noexcept
+{
+    return m_window;
+}

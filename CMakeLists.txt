@@ -89,7 +89,6 @@ FetchContent_MakeAvailable(imgui)
 
 set(IMGUI_SOURCES
     "${imgui_SOURCE_DIR}/imgui.cpp"
-    "${imgui_SOURCE_DIR}/imgui_demo.cpp"
     "${imgui_SOURCE_DIR}/imgui_draw.cpp"
     "${imgui_SOURCE_DIR}/imgui_tables.cpp"
     "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
@@ -207,9 +206,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
         target_compile_options(Blocks2d PRIVATE
             -O2              
             -march=x86-64       
-            -mtune=generic         
-            -fno-exceptions   
-            -fno-rtti
+            -mtune=generic
             -fno-math-errno
             -ffunction-sections
             -fdata-sections

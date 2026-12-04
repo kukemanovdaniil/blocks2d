@@ -1,6 +1,6 @@
 #pragma once
 
-#include "src/engine/stateManager/state/State.hpp"
+#include "src/engine/state/State.hpp"
 
 class MenuState final : public State
 {
