@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 #include <memory>
 #include <type_traits>
+#include "engine/render/RenderManager.hpp"
 #include "engine/tick/TickManager.hpp"
 #include "filesystem/FileSystem.hpp"
 #include "src/game/states/MenuState.hpp"
@@ -17,6 +18,8 @@ bool Engine::init()
     
     m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
     if (!m_window->isValid()) { return false; }
+
+    m_renderManager = std::make_unique<RenderManager>();
 
     m_tickManager = std::make_unique<TickManager>();
 
@@ -45,7 +48,7 @@ void Engine::run()
         
         m_uiManager->beginFrame();
 
-        m_stateManager->render();
+        m_stateManager->render(*m_renderManager);
         
         m_uiManager->endFrame();
     

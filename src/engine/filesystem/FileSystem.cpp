@@ -1,4 +1,8 @@
 #include "FileSystem.hpp"
+#include "engine/log/Log.hpp"
+
+#include <fstream>
+#include <sstream>
 
 std::filesystem::path FileSystem::s_rootPath;
 
@@ -22,4 +26,17 @@ std::filesystem::path FileSystem::getCachePath(std::string_view relativePath)
 std::filesystem::path FileSystem::getResPath(std::string_view relativePath)
 {
     return s_rootPath / "res" / relativePath;
+}
+
+std::string FileSystem::readTextFile(const std::filesystem::path &path)
+{
+    std::ifstream file(path);
+    if (!file.is_open()) 
+    {
+        Log::print("File reading failed");
+        return "";
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
 }

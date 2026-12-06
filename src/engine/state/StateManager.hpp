@@ -14,7 +14,7 @@ public:
     void applyPendingAction();
 
     void update();
-    void render();
+    void render(RenderManager& renderer);
     [[nodiscard]] bool isEmpty() const noexcept;
 
 private:

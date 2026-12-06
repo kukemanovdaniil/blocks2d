@@ -67,11 +67,11 @@ void StateManager::update()
     }
 }
 
-void StateManager::render()
+void StateManager::render(RenderManager& renderer)
 {
     for (const auto& state : m_states)
     {
-        state->render();
+        state->render(renderer);
     }
 }
 
