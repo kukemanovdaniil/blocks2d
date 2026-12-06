@@ -1,11 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include <array>
 
 namespace Tile
 {
-    constexpr unsigned int TILE_SIZE = 32;
+    constexpr unsigned int TILE_SIZE = 1;
     constexpr unsigned int TEX_SIZE = 16;
 
     namespace Type

@@ -53,8 +53,8 @@ renderer.beginScene(m_camera);
 const int cols = 100;
 const int rows = 100;
 
-const float blockSize = 16.0f;
-const float gap = 1.0f;
+const float blockSize = 1.0f;
+const float gap = 0.0f;
 const float step = blockSize + gap; // Ровно 1.0 единица мира на блок
 
 const float startX = -((cols - 1) * step) * 0.5f;
