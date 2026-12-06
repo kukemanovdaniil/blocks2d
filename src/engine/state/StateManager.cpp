@@ -24,7 +24,7 @@ void StateManager::applyPendingAction()
         case PendingAction::Push:
             if (m_pendingState)
             {
-                m_pendingState->setStateManager(this);
+                m_pendingState->setContext(m_context);
                 m_pendingState->onEnter();
                 m_states.push_back(std::move(m_pendingState));
             }
@@ -46,7 +46,7 @@ void StateManager::applyPendingAction()
             }
             if (m_pendingState)
             {
-                m_pendingState->setStateManager(this);
+                m_pendingState->setContext(m_context);
                 m_pendingState->onEnter();
                 m_states.push_back(std::move(m_pendingState));
             }
@@ -67,11 +67,11 @@ void StateManager::update()
     }
 }
 
-void StateManager::render(RenderManager& renderer)
+void StateManager::render()
 {
     for (const auto& state : m_states)
     {
-        state->render(renderer);
+        state->render();
     }
 }
 

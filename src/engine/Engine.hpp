@@ -6,6 +6,7 @@
 #include "src/engine/ui/UiManager.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/engine/tick/TickManager.hpp"
+#include "src/engine/EngineContext.hpp"
 
 #include <memory>
 
@@ -24,4 +25,5 @@ private:
     std::unique_ptr<TickManager> m_tickManager;
     std::unique_ptr<UiManager> m_uiManager;
     std::unique_ptr<StateManager> m_stateManager;
+    std::unique_ptr<EngineContext> m_context;
 };

@@ -10,7 +10,7 @@ public:
     void onExit() override;
 
     void update() override;
-    void render(RenderManager& renderer) override;
+    void render() override;
 
 private:
     Camera2D m_camera;

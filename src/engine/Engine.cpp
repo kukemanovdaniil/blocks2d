@@ -16,7 +16,7 @@ bool Engine::init()
 {
     FileSystem::init();
     
-    m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
+    m_window = std::make_unique<Window>(1280, 720, "blocks2d", false);
     if (!m_window->isValid()) { return false; }
 
     m_renderManager = std::make_unique<RenderManager>();
@@ -26,6 +26,15 @@ bool Engine::init()
     m_uiManager = std::make_unique<UiManager>(m_window->getNativeWindow());
 
     m_stateManager = std::make_unique<StateManager>();
+    
+    m_context = std::make_unique<EngineContext>(EngineContext{
+        *m_window,
+        *m_renderManager,
+        *m_tickManager,
+        *m_stateManager
+    });
+    m_stateManager->setContext(m_context.get());
+
     m_stateManager->changeState(std::make_unique<MenuState>());
     m_stateManager->applyPendingAction();
 
@@ -48,7 +57,7 @@ void Engine::run()
         
         m_uiManager->beginFrame();
 
-        m_stateManager->render(*m_renderManager);
+        m_stateManager->render();
         
         m_uiManager->endFrame();
     

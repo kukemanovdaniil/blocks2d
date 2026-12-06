@@ -29,6 +29,17 @@ void TickManager::update()
     m_lastTime = currentTime;
     m_deltaTime = std::min(m_deltaTime, 0.25f);
     m_accumulator += m_deltaTime;
+    
+    ++m_frameCount;
+    m_fpsTimer += m_deltaTime;
+
+    if (m_fpsTimer >= 1.0f)
+    {
+        m_fps = m_frameCount;
+        m_frameCount = 0;
+        m_fpsTimer -= 1.0f;
+    }
+
 }
 
 bool TickManager::shouldTick()

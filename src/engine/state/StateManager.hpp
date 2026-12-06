@@ -14,10 +14,13 @@ public:
     void applyPendingAction();
 
     void update();
-    void render(RenderManager& renderer);
+    void render();
     [[nodiscard]] bool isEmpty() const noexcept;
 
+    void setContext(EngineContext* context) noexcept { m_context = context; }
+
 private:
+    EngineContext* m_context = nullptr;
     enum class PendingAction { None, Push, Pop, Change };
     PendingAction m_pendingAction = PendingAction::None;
 

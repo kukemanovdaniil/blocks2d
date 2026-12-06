@@ -1,21 +1,20 @@
 #pragma once
 
-class RenderManager;
-class StateManager;
+struct EngineContext;
 
 class State
 {
 public:
     virtual ~State() = default;
-    
+
     virtual void onEnter() = 0;
     virtual void onExit() = 0;
 
     virtual void update() = 0;
-    virtual void render(RenderManager& renderer) = 0;
-    
-    void setStateManager(StateManager* manager) noexcept { m_stateManager = manager; }
-    
+    virtual void render() = 0;
+
+    void setContext(EngineContext* context) noexcept { m_context = context; }
+
 protected:
-    StateManager* m_stateManager = nullptr;
+    EngineContext* m_context = nullptr;
 };
