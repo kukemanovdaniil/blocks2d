@@ -119,5 +119,3 @@ none, its placeholder
 ```sh
 none, its placeholder
 ```
-
-MPL2.0 LICENSE
