@@ -16,7 +16,7 @@ bool Engine::init()
 {
     FileSystem::init();
     
-    m_window = std::make_unique<Window>(1280, 720, "blocks2d", false);
+    m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
     if (!m_window->isValid()) { return false; }
 
     m_renderManager = std::make_unique<RenderManager>();

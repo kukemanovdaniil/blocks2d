@@ -3,7 +3,8 @@
 #include <array>
 #include <cstdint>
 #include <glm/vec2.hpp>
-#include "src/game/world/tile/Tile.hpp"
+
+#include "src/game/world/chunk/tile/Tile.hpp"
 
 namespace ChunkConstants
 {
