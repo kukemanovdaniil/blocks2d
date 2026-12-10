@@ -63,15 +63,11 @@
 
 
 
-
-
-
 # Screenshots
 
 <p align="left">
-  <img src="https://github.com/user-attachments/assets/f2797607-59df-4aa9-83b5-a5486101c004" "width="90%" />
-  <img src="https://github.com/user-attachments/assets/d1c1b7d7-bbbe-4907-ade6-55fee51bc6ed" "width="90%" />
-  <img src="https://github.com/user-attachments/assets/c7c7291d-d351-472c-b926-e97e8a3c492a" "width="90%" />
+  <img src="https://github.com/user-attachments/assets/66713b60-9731-41fd-9b29-decbdb7b965b" "width="90%" />
+  <img src="https://github.com/user-attachments/assets/1ccbeddc-d047-4b0c-9825-dd5f029ed384" "width="90%" />
 </p>
 
 
