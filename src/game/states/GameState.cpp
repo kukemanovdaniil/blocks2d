@@ -1,0 +1,82 @@
+#include "GameState.hpp"
+
+#include "src/engine/EngineContext.hpp"
+#include "src/engine/filesystem/FileSystem.hpp"
+#include "src/engine/log/Log.hpp"
+#include "src/engine/render/RenderManager.hpp"
+#include "src/engine/tick/TickManager.hpp"
+
+#include <imgui.h>
+
+void GameState::onEnter()
+{
+    Log::print("start GameState");
+
+    m_atlasTexture = std::make_unique<Texture>(FileSystem::getResPath("textures/blocksAtlas.png"));
+    
+    for (int y = -5; y < 5; ++y) {
+        for (int x = -5; x < 5; ++x) {
+            m_worldManager.createChunk({ x, y });
+        }
+    }
+
+
+    m_camera.setPosition({ 32.0f, 20.0f });
+    m_camera.setZoom(32.0f);
+}
+
+void GameState::onExit()
+{
+    m_atlasTexture.reset();
+}
+
+void GameState::update()
+{
+}
+
+void GameState::render()
+{
+    auto& renderer = m_context->renderer;
+
+    static float bgColor[4] = { 0.45f, 0.70f, 0.95f, 1.0f };
+    static glm::vec2 camPos = { 32.0f, 20.0f };
+    static float camZoom = 32.0f;
+
+    renderer.clear(bgColor[0], bgColor[1], bgColor[2], bgColor[3]);
+
+    renderer.beginScene(m_camera);
+    if (m_atlasTexture)
+    {
+        m_chunkRenderer.render(m_worldManager, renderer, *m_atlasTexture);
+    }
+    renderer.endScene();
+
+    ImGui::SetNextWindowPos(ImVec2(820.0f, 50.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(420.0f, 240.0f), ImGuiCond_FirstUseEver);
+
+    if (ImGui::Begin("Engine Stats & Camera"))
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        const unsigned int fps = m_context->tickManager.getFPS();
+        ImGui::Text("FPS: %u (%.3f ms/frame)", fps, 1000.0f / (fps > 0 ? static_cast<float>(fps) : 1.0f));
+        ImGui::Text("Mouse Pos: (%.0f, %.0f)", io.MousePos.x, io.MousePos.y);
+
+        ImGui::SeparatorText("Camera 2D Controls");
+        if (ImGui::DragFloat2("Position (X, Y)", &camPos.x, 0.5f))
+        {
+            m_camera.setPosition(camPos);
+        }
+        if (ImGui::DragFloat("Zoom", &camZoom, 0.5f, 1.0f, 128.0f))
+        {
+            m_camera.setZoom(camZoom);
+        }
+        if (ImGui::Button("Reset Camera", ImVec2(-1.0f, 0.0f)))
+        {
+            camPos = { 32.0f, 20.0f };
+            camZoom = 32.0f;
+            m_camera.setPosition(camPos);
+            m_camera.setZoom(camZoom);
+        }
+    }
+    ImGui::End();
+}

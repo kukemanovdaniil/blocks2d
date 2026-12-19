@@ -145,6 +145,7 @@ target_include_directories(Blocks2d PRIVATE
     "${imgui_SOURCE_DIR}"
     "${imgui_SOURCE_DIR}/backends"
     "${fastnoise_lite_SOURCE_DIR}/Cpp"
+    ${CMAKE_SOURCE_DIR}/libs/stb
 )
 
 

@@ -52,12 +52,12 @@ namespace Tile
         extern const std::array<Block, BLOCK_TYPES_COUNT> BlockRegistry;
         extern const std::array<Wall, WALL_TYPES_COUNT> WallRegistry;
 
-        [[nodiscard]] inline const Block& getBlock(Type::Block type) noexcept
+        [[nodiscard]] constexpr const Block& getBlock(Type::Block type) noexcept
         {
             return BlockRegistry[static_cast<size_t>(type)];
         }
         
-        [[nodiscard]] inline const Wall& getWall(Type::Wall type) noexcept
+        [[nodiscard]] constexpr const Wall& getWall(Type::Wall type) noexcept
         {
             return WallRegistry[static_cast<size_t>(type)];
         }

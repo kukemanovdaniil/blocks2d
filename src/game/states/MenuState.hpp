@@ -1,7 +1,7 @@
 #pragma once
 
+#include <memory>
 #include "src/engine/state/State.hpp"
-#include "src/engine/render/camera/Camera2D.hpp"
 
 class MenuState final : public State
 {
@@ -13,5 +13,4 @@ public:
     void render() override;
 
 private:
-    Camera2D m_camera;
 };

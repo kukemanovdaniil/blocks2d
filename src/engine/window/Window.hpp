@@ -13,6 +13,7 @@ public:
     [[nodiscard]] bool isShouldClose() const;
     void poolEvents() const;
     void swapBuffers() const;
+    void close() noexcept;
 
     void processInput() const;
 

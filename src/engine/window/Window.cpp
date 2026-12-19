@@ -56,6 +56,14 @@ void Window::swapBuffers() const
     glfwSwapBuffers(m_window);
 }
 
+void Window::close() noexcept
+{
+    if (m_window)
+    {
+        glfwSetWindowShouldClose(m_window, GLFW_TRUE);
+    }
+}
+
 void Window::framebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
