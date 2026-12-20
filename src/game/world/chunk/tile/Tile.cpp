@@ -6,13 +6,27 @@ namespace Tile::Data
         {Type::Block::Air, false, false, 0},
         {Type::Block::Grass, true, true, 1},
         {Type::Block::Dirt, true, true, 0},
-        {Type::Block::Stone, true, true, 4}
+        {Type::Block::Stony_dirt, true, true, 2},
+        {Type::Block::Stone, true, true, 4},
+        {Type::Block::Iron_ore, true, true, 36},
+        {Type::Block::Coal_ore, true, true, 20},
+        {Type::Block::Basalt, true, true, 6},
+        {Type::Block::Gravel, true, true, 3},
+        {Type::Block::Oak, true, true, 7},
+        {Type::Block::Leaves, true, true, 8}
     }};
 
     const std::array<Wall, WALL_TYPES_COUNT> WallRegistry = {{
         {Type::Wall::Air, 0},
         {Type::Wall::Grass, 1},
         {Type::Wall::Dirt, 0},
-        {Type::Wall::Stone, 4}
+        {Type::Wall::Stony_dirt, 2},
+        {Type::Wall::Stone, 4},
+        {Type::Wall::Iron_ore, 36},
+        {Type::Wall::Coal_ore, 20},
+        {Type::Wall::Basalt, 6},
+        {Type::Wall::Gravel, 3},
+        {Type::Wall::Oak, 7},
+        {Type::Wall::Leaves, 8}
     }};
 }

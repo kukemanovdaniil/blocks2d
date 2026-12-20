@@ -18,8 +18,8 @@ void GameState::onEnter()
 
     m_atlasTexture = std::make_unique<Texture>(FileSystem::getResPath("textures/blocksAtlas.png"));
     
-    for (int y = -5; y < 5; ++y) {
-        for (int x = -5; x < 5; ++x) {
+    for (int y = -15; y < 15; ++y) {
+        for (int x = -15; x < 15; ++x) {
             m_worldManager.createChunk({ x, y });
         }
     }

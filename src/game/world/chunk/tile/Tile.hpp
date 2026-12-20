@@ -16,7 +16,14 @@ namespace Tile
             Air = 0,
             Grass,
             Dirt,
+            Stony_dirt,
             Stone,
+            Iron_ore,
+            Coal_ore,
+            Basalt,
+            Gravel,
+            Oak,
+            Leaves,
 
             Count
         };
@@ -26,7 +33,14 @@ namespace Tile
             Air = 0,
             Grass,
             Dirt,
+            Stony_dirt,
             Stone,
+            Iron_ore,
+            Coal_ore,
+            Basalt,
+            Gravel,
+            Oak,
+            Leaves,
 
             Count
         };

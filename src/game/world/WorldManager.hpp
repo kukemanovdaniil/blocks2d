@@ -6,6 +6,7 @@
 
 #include "src/engine/math/Vec2Hash.hpp"
 #include "src/game/world/chunk/Chunk.hpp"
+#include "src/game/world/generator/WorldGenerator.hpp"
 
 class WorldManager
 {
@@ -28,7 +29,6 @@ public:
     void setBlock(int worldX, int worldY, Tile::Type::Block type) noexcept;
 
 private:
-    void generateTestTerrain(Chunk& chunk);
-
+    WorldGenerator m_generator;
     std::unordered_map<glm::ivec2, std::unique_ptr<Chunk>, IVec2Hash> m_chunks;
 };
