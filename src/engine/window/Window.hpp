@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
 struct GLFWwindow;
 
 class Window
@@ -15,10 +17,14 @@ public:
     void swapBuffers() const;
     void close() noexcept;
 
+    void setMinimumSize(glm::ivec2 size) noexcept;
+
     void processInput() const;
 
     bool isValid();
     [[nodiscard]] GLFWwindow* getNativeWindow() const noexcept;
+    [[nodiscard]] glm::ivec2 getMonitorSize() const noexcept;
+    [[nodiscard]] glm::ivec2 getSize() const noexcept;
     
 private:
     void createWindow(unsigned int width, unsigned int height, const char* title);

@@ -64,6 +64,44 @@ void Window::close() noexcept
     }
 }
 
+void Window::setMinimumSize(glm::ivec2 size) noexcept
+{
+    if (!m_window)
+    {
+        return;
+    }
+    
+    glfwSetWindowSizeLimits(m_window, size.x, size.y, GLFW_DONT_CARE, GLFW_DONT_CARE);
+}
+
+glm::ivec2 Window::getSize() const noexcept
+{
+    glm::ivec2 size = {0, 0};
+    if (m_window)
+    {
+        glfwGetFramebufferSize(m_window, &size.x, &size.y);
+    }
+    return size;
+}
+
+glm::ivec2 Window::getMonitorSize() const noexcept
+{
+    
+    GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+    if (!monitor)
+    {
+        return glm::ivec2{ 1280, 720 };
+    }
+
+    const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+    if (!mode)
+    {
+        return glm::ivec2{ 1280, 720 };
+    }
+
+    return glm::ivec2{ mode->width, mode->height };
+}
+
 void Window::framebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);

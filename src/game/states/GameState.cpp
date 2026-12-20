@@ -1,12 +1,16 @@
 #include "GameState.hpp"
 
+#include <imgui.h>
+#include <memory>
+
+#include "engine/state/StateManager.hpp"
+#include "glm/fwd.hpp"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/engine/log/Log.hpp"
 #include "src/engine/render/RenderManager.hpp"
 #include "src/engine/tick/TickManager.hpp"
-
-#include <imgui.h>
+#include "src/game/states/MenuState.hpp"
 
 void GameState::onEnter()
 {
@@ -66,9 +70,14 @@ void GameState::render()
         {
             m_camera.setPosition(camPos);
         }
-        if (ImGui::DragFloat("Zoom", &camZoom, 0.5f, 1.0f, 128.0f))
+        if (ImGui::DragFloat("Zoom", &camZoom, 0.05f))
         {
             m_camera.setZoom(camZoom);
+        }
+        if (ImGui::Button("Create chunk (on camera center)", ImVec2(-1.0f, 0.0f)))
+        {
+            glm::vec2 cameraPos = m_camera.getPosition();
+            m_worldManager.createChunk(glm::ivec2(cameraPos)/32);
         }
         if (ImGui::Button("Reset Camera", ImVec2(-1.0f, 0.0f)))
         {
@@ -76,6 +85,10 @@ void GameState::render()
             camZoom = 32.0f;
             m_camera.setPosition(camPos);
             m_camera.setZoom(camZoom);
+        }
+        if (ImGui::Button("main menu", ImVec2(-1.0f, 0.0f)))
+        {
+            m_context->stateManager.changeState(std::make_unique<MenuState>());
         }
     }
     ImGui::End();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+
 #include "src/engine/state/State.hpp"
 #include "src/engine/render/camera/Camera2D.hpp"
 #include "src/engine/render/texture/Texture.hpp"

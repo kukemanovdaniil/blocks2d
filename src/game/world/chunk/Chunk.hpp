@@ -8,8 +8,8 @@
 
 namespace ChunkConstants
 {
-    constexpr unsigned int CHUNK_W = 64;
-    constexpr unsigned int CHUNK_H = 64;
+    constexpr unsigned int CHUNK_W = 32;
+    constexpr unsigned int CHUNK_H = 32;
     constexpr unsigned int CHUNK_SIZE = CHUNK_W * CHUNK_H;
 
     constexpr unsigned int CHUNK_W_PIXELS = CHUNK_W * Tile::TILE_SIZE;

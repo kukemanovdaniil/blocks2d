@@ -2,7 +2,8 @@
 
 #include <glad/glad.h>
 #include <memory>
-#include <type_traits>
+#include <glm/vec2.hpp>
+
 #include "engine/render/RenderManager.hpp"
 #include "engine/tick/TickManager.hpp"
 #include "filesystem/FileSystem.hpp"
@@ -17,7 +18,14 @@ bool Engine::init()
     FileSystem::init();
     
     m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
-    if (!m_window->isValid()) { return false; }
+    if (!m_window->isValid())
+    {
+        return false;
+    }
+    else
+    {
+        m_window->setMinimumSize(m_window->getMonitorSize()/2);
+    }
 
     m_renderManager = std::make_unique<RenderManager>();
 
@@ -27,7 +35,7 @@ bool Engine::init()
 
     m_stateManager = std::make_unique<StateManager>();
     
-    m_context = std::make_unique<EngineContext>(EngineContext{
+    m_context = std::make_unique<EngineContext>(EngineContext{ 
         *m_window,
         *m_renderManager,
         *m_tickManager,

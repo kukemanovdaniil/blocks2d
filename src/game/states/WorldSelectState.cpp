@@ -1,0 +1,60 @@
+#include "WorldSelectState.hpp"
+
+#include <memory>
+#include "src/engine/EngineContext.hpp"
+#include "src/engine/filesystem/FileSystem.hpp"
+#include "src/engine/state/StateManager.hpp"
+#include "src/game/states/GameState.hpp"
+#include "src/game/states/MainMenuState.hpp"
+#include "src/game/states/WorldCreateState.hpp"
+#include "src/game/states/MenuState.hpp"
+
+void WorldSelectState::onEnter()
+{
+    m_worlds = FileSystem::getDirectories(FileSystem::getWorldsPath());
+}
+
+void WorldSelectState::onExit()
+{
+}
+
+void WorldSelectState::update()
+{
+}
+
+void WorldSelectState::render()
+{
+    auto& stateManager = m_context->stateManager;
+
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+
+    if (ImGui::Begin("worldsList", nullptr, m_windowFlags))
+    {
+        if (m_worlds.empty())
+        {
+            ImGui::TextDisabled("No worlds found");
+        }
+
+        for (size_t i = 0; i < m_worlds.size(); ++i)
+        {
+            ImGui::PushID(static_cast<int>(i));
+            if (ImGui::Button(m_worlds[i].c_str(), ImVec2(200, 40)))
+            {
+                stateManager.changeState(std::make_unique<GameState>());
+            }
+            ImGui::PopID();
+        }
+
+        ImGui::Separator();
+        if (ImGui::Button("create world", ImVec2(200, 40)))
+        {
+            m_menu.setSubState(std::make_unique<WorldCreateState>(m_menu));
+        }
+        if (ImGui::Button("back", ImVec2(200, 40)))
+        {
+            m_menu.setSubState(std::make_unique<MainMenuState>(m_menu));
+        }
+    }
+    ImGui::End();
+}
