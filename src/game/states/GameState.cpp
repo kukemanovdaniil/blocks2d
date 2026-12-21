@@ -16,10 +16,17 @@ void GameState::onEnter()
 {
     Log::print("start GameState");
 
-    m_atlasTexture = std::make_unique<Texture>(FileSystem::getResPath("textures/blocksAtlas.png"));
+    m_atlasTexture = std::make_unique<Texture>(
+        FileSystem::getResPath("textures/blocksAtlas.png"), 
+        TextureConfig{
+            .minFilter = TextureFilter::Nearest,
+            .magFilter = TextureFilter::Nearest,
+            .generateMipmaps = true,
+            .maxMipmapLevel = 4
+        });
     
-    for (int y = -15; y < 15; ++y) {
-        for (int x = -15; x < 15; ++x) {
+    for (int y = -20; y < 20; ++y) {
+        for (int x = -20; x < 20; ++x) {
             m_worldManager.createChunk({ x, y });
         }
     }
@@ -42,7 +49,7 @@ void GameState::render()
 {
     auto& renderer = m_context->renderer;
 
-    static float bgColor[4] = { 0.45f, 0.70f, 0.95f, 1.0f };
+    static float bgColor[4] = { 0.55f, 0.80f, 1.0f, 1.0f };
     static glm::vec2 camPos = { 32.0f, 20.0f };
     static float camZoom = 32.0f;
 
@@ -70,7 +77,7 @@ void GameState::render()
         {
             m_camera.setPosition(camPos);
         }
-        if (ImGui::DragFloat("Zoom", &camZoom, 0.05f))
+        if (ImGui::DragFloat("Zoom", &camZoom, 0.05f, 0.1f, FLT_MAX))
         {
             m_camera.setZoom(camZoom);
         }

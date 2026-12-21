@@ -18,7 +18,7 @@ void Camera2D::move(const glm::vec2& offset)
 
 void Camera2D::setZoom(float zoom)
 {
-    m_zoom = zoom;
+    m_zoom = std::max(zoom, 0.1f);
     m_dirty = true;
 }
 

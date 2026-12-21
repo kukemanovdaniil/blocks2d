@@ -13,7 +13,7 @@ namespace Tile::Data
         {Type::Block::Basalt, true, true, 6},
         {Type::Block::Gravel, true, true, 3},
         {Type::Block::Oak, true, true, 7},
-        {Type::Block::Leaves, true, true, 8}
+        {Type::Block::Leaves, true, false, 8}
     }};
 
     const std::array<Wall, WALL_TYPES_COUNT> WallRegistry = {{

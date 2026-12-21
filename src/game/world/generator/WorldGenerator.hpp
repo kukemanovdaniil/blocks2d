@@ -17,14 +17,15 @@ public:
 
 private:
     void configureNoises();
-    [[nodiscard]] int getSurfaceY(int worldX) const;
+    int calculateSurfaceY(const float fx) const;
     void placeTree(Chunk& chunk, unsigned int localX, unsigned int baseLocalY, int worldX) const;
+
+    void generateGround(Chunk& chunk) const;
+    void generateVegetation(Chunk& chunk) const;
 
     uint32_t m_seed = 1337;
 
-    FastNoiseLite m_surfaceNoise;
-    FastNoiseLite m_caveTunnel;
-    FastNoiseLite m_caveCavern;
+    FastNoiseLite m_heightNoise;
+    FastNoiseLite m_caveNoise;
     FastNoiseLite m_oreNoise;
-    FastNoiseLite m_layerNoise;
 };

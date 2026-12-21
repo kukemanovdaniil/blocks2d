@@ -2,10 +2,34 @@
 
 #include <filesystem>
 
+enum class TextureFilter
+{
+    Nearest,
+    Linear
+};
+
+enum class TextureWrap
+{
+    ClampToEdge,
+    Repeat,
+    MirroredRepeat
+};
+
+struct TextureConfig
+{
+    TextureFilter minFilter = TextureFilter::Nearest;
+    TextureFilter magFilter = TextureFilter::Nearest;
+    TextureWrap wrapS = TextureWrap::ClampToEdge;
+    TextureWrap wrapT = TextureWrap::ClampToEdge;
+
+    bool generateMipmaps = false;
+    int maxMipmapLevel = -1;
+};
+
 class Texture
 {
 public:
-    explicit Texture(const std::filesystem::path& path);
+    explicit Texture(const std::filesystem::path& path, const TextureConfig& config = {});
     ~Texture();
 
     Texture(const Texture&) = delete;

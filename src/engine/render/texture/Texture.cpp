@@ -8,7 +8,35 @@
 
 #include "src/engine/log/Log.hpp"
 
-Texture::Texture(const std::filesystem::path& path)
+namespace
+{
+    GLenum toGLWrap(TextureWrap wrap)
+    {
+        switch (wrap)
+        {
+            case TextureWrap::ClampToEdge:    return GL_CLAMP_TO_EDGE;
+            case TextureWrap::Repeat:         return GL_REPEAT;
+            case TextureWrap::MirroredRepeat: return GL_MIRRORED_REPEAT;
+        }
+        return GL_CLAMP_TO_EDGE;
+    }
+
+    GLenum toGLMagFilter(TextureFilter filter)
+    {
+        return (filter == TextureFilter::Linear) ? GL_LINEAR : GL_NEAREST;
+    }
+
+    GLenum toGLMinFilter(TextureFilter filter, bool useMipmaps)
+    {
+        if (!useMipmaps)
+        {
+            return (filter == TextureFilter::Linear) ? GL_LINEAR : GL_NEAREST;
+        }
+        return (filter == TextureFilter::Linear) ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST;
+    }
+}
+
+Texture::Texture(const std::filesystem::path& path, const TextureConfig& config)
 {
     stbi_set_flip_vertically_on_load(true);
 
@@ -24,13 +52,24 @@ Texture::Texture(const std::filesystem::path& path)
     glGenTextures(1, &m_textureID);
     glBindTexture(GL_TEXTURE_2D, m_textureID);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, toGLMinFilter(config.minFilter, config.generateMipmaps));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, toGLMagFilter(config.magFilter));
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, toGLWrap(config.wrapS));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, toGLWrap(config.wrapT));
+
+    if (config.generateMipmaps && config.maxMipmapLevel >= 0)
+    {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, config.maxMipmapLevel);
+    }
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+    if (config.generateMipmaps)
+    {
+        glGenerateMipmap(GL_TEXTURE_2D);
+    }
 
     glBindTexture(GL_TEXTURE_2D, 0);
     stbi_image_free(data);
