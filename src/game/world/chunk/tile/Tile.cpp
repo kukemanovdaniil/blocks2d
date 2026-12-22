@@ -10,7 +10,10 @@ namespace Tile::Data
         {Type::Block::Stone, true, true, 4},
         {Type::Block::Iron_ore, true, true, 36},
         {Type::Block::Coal_ore, true, true, 20},
-        {Type::Block::Basalt, true, true, 6},
+        {Type::Block::Basalt, true, true, 5},
+        {Type::Block::Mantle, true, true, 6},
+        {Type::Block::Crust, true, true, 9},
+        {Type::Block::Crimsonite, true, true, 10},
         {Type::Block::Gravel, true, true, 3},
         {Type::Block::Oak, true, true, 7},
         {Type::Block::Leaves, true, false, 8}
@@ -24,7 +27,10 @@ namespace Tile::Data
         {Type::Wall::Stone, 4},
         {Type::Wall::Iron_ore, 36},
         {Type::Wall::Coal_ore, 20},
-        {Type::Wall::Basalt, 6},
+        {Type::Wall::Basalt, 5},
+        {Type::Wall::Mantle, 6},
+        {Type::Wall::Crust, 9},
+        {Type::Wall::Crimsonite, 10},
         {Type::Wall::Gravel, 3},
         {Type::Wall::Oak, 7},
         {Type::Wall::Leaves, 8}

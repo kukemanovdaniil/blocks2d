@@ -1,40 +1,51 @@
 #include "WorldGenerator.hpp"
-
-#include <cstdlib>
+#include "engine/log/Log.hpp"
 #include "src/game/world/chunk/Chunk.hpp"
 #include "src/game/world/chunk/tile/Tile.hpp"
+#include <cstdlib>
 
-namespace
-{
-    [[nodiscard]] constexpr uint32_t hashX(int x, uint32_t seed) noexcept
-    {
+namespace {
+    constexpr int BASE_SURFACE_Y = 22;
+    constexpr float HEIGHT_AMPLITUDE = 28.0f;
+    constexpr int DIRT_DEPTH = 4;
+
+    constexpr float CAVE_THRESHOLD = 0.25f;
+    constexpr float COAL_THRESHOLD = 0.82f;
+    constexpr float IRON_THRESHOLD = 0.93f;
+    constexpr int COAL_MIN_DEPTH = 20;
+    constexpr int IRON_MIN_DEPTH = 45;
+    constexpr int BASALT_MIN_DEPTH = 200;
+    constexpr int MANTLE_MIN_DEPTH = 450;
+    constexpr int CRUST_MIN_DEPTH = 700;
+    constexpr int CRIMSONITE_MIN_DEPTH = 725;
+
+    constexpr int TREE_CHANCE_MOD = 3;
+    constexpr int MAX_CROWN_RADIUS = 2;
+
+    [[nodiscard]] constexpr uint32_t hashX(int x, uint32_t seed) noexcept {
         uint32_t h = static_cast<uint32_t>(x) * 374761393u + seed * 668265263u;
         h = (h ^ (h >> 13)) * 1274126177u;
         return h ^ (h >> 16);
     }
 }
 
-WorldGenerator::WorldGenerator(uint32_t seed)
-    : m_seed(seed)
-{
+WorldGenerator::WorldGenerator(uint32_t seed) : m_seed(seed) {
     configureNoises();
 }
 
-void WorldGenerator::setSeed(uint32_t seed)
-{
+void WorldGenerator::setSeed(uint32_t seed) {
     m_seed = seed;
     configureNoises();
 }
 
-void WorldGenerator::configureNoises()
-{
+void WorldGenerator::configureNoises() {
     const int baseSeed = static_cast<int>(m_seed);
 
     m_heightNoise.SetSeed(baseSeed);
     m_heightNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
     m_heightNoise.SetFractalType(FastNoiseLite::FractalType_FBm);
     m_heightNoise.SetFractalOctaves(3);
-    m_heightNoise.SetFrequency(0.007f);
+    m_heightNoise.SetFrequency(0.005f);
 
     m_caveNoise.SetSeed(baseSeed + 100);
     m_caveNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
@@ -44,62 +55,68 @@ void WorldGenerator::configureNoises()
 
     m_oreNoise.SetSeed(baseSeed + 200);
     m_oreNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
-    m_oreNoise.SetFrequency(0.12f);
+    m_oreNoise.SetFrequency(0.04f);
 }
 
-int WorldGenerator::calculateSurfaceY(const float fx) const
-{
-    const int surfaceY = 22 + static_cast<int>(m_heightNoise.GetNoise(fx, 0.0f) * 23.0f);
-    return surfaceY;
+int WorldGenerator::calculateSurfaceY(const float fx) const {
+    return BASE_SURFACE_Y + static_cast<int>(m_heightNoise.GetNoise(fx, 0.0f) * HEIGHT_AMPLITUDE);
 }
 
-void WorldGenerator::placeTree(Chunk& chunk, unsigned int localX, unsigned int baseLocalY, int worldX) const
-{
-    const unsigned int trunkHeight = 4 + (hashX(worldX, m_seed) % 3);
+void WorldGenerator::placeTree(Chunk& chunk, int localX, int baseLocalY, int worldX) const {
+    const int trunkHeight = 4 + static_cast<int>(hashX(worldX, m_seed) % 4);
+    const int chunkW = static_cast<int>(ChunkConstants::CHUNK_W);
+    const int chunkH = static_cast<int>(ChunkConstants::CHUNK_H);
 
-    if (localX < 2 || localX + 2 >= ChunkConstants::CHUNK_W ||
-        baseLocalY + trunkHeight + 2 >= ChunkConstants::CHUNK_H)
-    {
-        return;
+    if (localX >= 0 && localX < chunkW) {
+        for (int dy = 0; dy < trunkHeight; ++dy) {
+            const int ty = baseLocalY + dy;
+            if (ty >= 0 && ty < chunkH) {
+                chunk.setWall(static_cast<unsigned int>(localX), static_cast<unsigned int>(ty), Tile::Type::Wall::Oak);
+            }
+        }
     }
 
-    for (unsigned int dy = 0; dy < trunkHeight; ++dy)
-    {
-        chunk.setWall(localX, baseLocalY + dy, Tile::Type::Wall::Oak);
-    }
+    const int crownY = baseLocalY + trunkHeight - 1;
+    for (int dy = 0; dy <= 2; ++dy) {
+        const int ty = crownY + dy;
+        if (ty < 0 || ty >= chunkH) {
+            continue;
+        }
 
-    const unsigned int crownY = baseLocalY + trunkHeight - 1;
-    for (int dy = 0; dy <= 2; ++dy)
-    {
-        const int radius = (dy == 2) ? 1 : 2;
-        for (int dx = -radius; dx <= radius; ++dx)
-        {
-            const unsigned int tx = static_cast<unsigned int>(static_cast<int>(localX) + dx);
-            const unsigned int ty = crownY + static_cast<unsigned int>(dy);
+        const int radius = (dy == 2) ? 1 : MAX_CROWN_RADIUS;
+        for (int dx = -radius; dx <= radius; ++dx) {
+            const int tx = localX + dx;
+            if (tx < 0 || tx >= chunkW) {
+                continue;
+            }
 
-            if (chunk.getBlock(tx, ty) == Tile::Type::Block::Air)
-            {
-                chunk.setBlock(tx, ty, Tile::Type::Block::Leaves);
+            const auto ux = static_cast<unsigned int>(tx);
+            const auto uy = static_cast<unsigned int>(ty);
+            if (chunk.getBlock(ux, uy) == Tile::Type::Block::Air) {
+                chunk.setBlock(ux, uy, Tile::Type::Block::Leaves);
             }
         }
     }
 }
 
-void WorldGenerator::generateGround(Chunk& chunk) const
-{
+void WorldGenerator::generateGround(Chunk& chunk) const {
     const glm::ivec2 baseBlock = chunk.getWorldBlockPos();
 
-    for (unsigned int x = 0; x < ChunkConstants::CHUNK_W; ++x)
-    {
+    for (unsigned int x = 0; x < ChunkConstants::CHUNK_W; ++x) {
         const int worldX = baseBlock.x + static_cast<int>(x);
         const float fx = static_cast<float>(worldX);
         const int surfaceY = calculateSurfaceY(fx);
 
-        for (unsigned int y = 0; y < ChunkConstants::CHUNK_H; ++y)
-        {
+        const uint32_t colHash = hashX(worldX, m_seed);
+        const int dirtDepth = DIRT_DEPTH + static_cast<int>(colHash % 2u);
+        const int basaltDepth = BASALT_MIN_DEPTH + static_cast<int>((colHash >> 8) % 6u);
+        const int mantleDepth = MANTLE_MIN_DEPTH + static_cast<int>((colHash >> 8) % 6u);
+        const int crustDepth = CRUST_MIN_DEPTH + static_cast<int>((colHash >> 4) % 6u);
+        const int crimsoniteDepth = CRIMSONITE_MIN_DEPTH + static_cast<int>((colHash >> 4) % 6u);
+
+        for (unsigned int y = 0; y < ChunkConstants::CHUNK_H; ++y) {
             const int worldY = baseBlock.y + static_cast<int>(y);
-            if (worldY > surfaceY)
-            {
+            if (worldY > surfaceY) {
                 continue;
             }
 
@@ -107,60 +124,88 @@ void WorldGenerator::generateGround(Chunk& chunk) const
             const int depth = surfaceY - worldY;
 
             Tile::Type::Block blockType = Tile::Type::Block::Stone;
-            Tile::Type::Wall wallType   = Tile::Type::Wall::Stone;
+            Tile::Type::Wall wallType = Tile::Type::Wall::Stone;
 
-            if (depth == 0)
-            {
+            if (depth == 0) {
                 blockType = Tile::Type::Block::Grass;
-                wallType  = Tile::Type::Wall::Grass;
-            }
-            else if (depth >= 1 && depth <= 4)
-            {
+                wallType = Tile::Type::Wall::Grass;
+            } else if (depth <= dirtDepth) {
                 blockType = Tile::Type::Block::Dirt;
-                wallType  = Tile::Type::Wall::Dirt;
-            }
+                wallType = Tile::Type::Wall::Dirt;
+            } else if (depth >= basaltDepth && depth <= mantleDepth) {
+                blockType = Tile::Type::Block::Basalt;
+                wallType = Tile::Type::Wall::Basalt;
+            } else if (depth >= mantleDepth && depth <= crustDepth) {
+                blockType = Tile::Type::Block::Mantle;
+                wallType = Tile::Type::Wall::Mantle;
+            } else if (depth >= crustDepth && depth <= crimsoniteDepth) {
+                blockType = Tile::Type::Block::Crust;
+                wallType = Tile::Type::Wall::Crust;
+            } else if (depth >= crimsoniteDepth) {
+                blockType = Tile::Type::Block::Crimsonite;
+                wallType = Tile::Type::Wall::Crimsonite;
+            }   
 
-            if (m_caveNoise.GetNoise(fx, fy) > 0.35f)
+            if (depth > dirtDepth && depth < basaltDepth) {
+                if (depth >= IRON_MIN_DEPTH && m_oreNoise.GetNoise(fx + 500.0f, fy) > IRON_THRESHOLD) {
+                    blockType = Tile::Type::Block::Iron_ore;
+                } else if (depth >= COAL_MIN_DEPTH && m_oreNoise.GetNoise(fx, fy) > COAL_THRESHOLD) {
+                    blockType = Tile::Type::Block::Coal_ore;
+                }
+            }
+            
+            float caveBonus = std::min(static_cast<float>(depth) / 1000.0f, 0.67f);
+            if (depth <= basaltDepth )
             {
-                blockType = Tile::Type::Block::Air;
+                if (!(depth >= crustDepth && depth <= crimsoniteDepth))
+                {
+                    if (m_caveNoise.GetNoise(fx, fy) > CAVE_THRESHOLD)
+                    {
+                        blockType = Tile::Type::Block::Air;
+                    }
+                }
+            } else
+            {
+                if ((m_caveNoise.GetNoise(fx, fy) + caveBonus / 1.0f) > CAVE_THRESHOLD)
+                {
+                    blockType = Tile::Type::Block::Air;
+                }
             }
 
+            
             chunk.setBlock(x, y, blockType);
             chunk.setWall(x, y, wallType);
         }
     }
 }
 
-void WorldGenerator::generateVegetation(Chunk& chunk) const
-{
+
+void WorldGenerator::generateVegetation(Chunk& chunk) const {
     const glm::ivec2 baseBlock = chunk.getWorldBlockPos();
+    const int chunkW = static_cast<int>(ChunkConstants::CHUNK_W);
+    const int chunkH = static_cast<int>(ChunkConstants::CHUNK_H);
 
-    for (unsigned int x = 0; x < ChunkConstants::CHUNK_W; ++x)
-    {
-        const int worldX = baseBlock.x + static_cast<int>(x);
-        const float fx = static_cast<float>(worldX);
-        const int surfaceY = calculateSurfaceY(fx);
-
-        if (surfaceY < baseBlock.y || surfaceY + 1 >= baseBlock.y + static_cast<int>(ChunkConstants::CHUNK_H))
-        {
+    for (int x = -MAX_CROWN_RADIUS; x < chunkW + MAX_CROWN_RADIUS; ++x) {
+        const int worldX = baseBlock.x + x;
+        if (hashX(worldX, m_seed) % TREE_CHANCE_MOD != 0) {
             continue;
         }
 
-        const unsigned int surfaceLocalY = static_cast<unsigned int>(surfaceY - baseBlock.y);
+        const float fx = static_cast<float>(worldX);
+        const int surfaceY = calculateSurfaceY(fx);
+        const int surfaceLocalY = surfaceY - baseBlock.y;
 
-        if (chunk.getBlock(x, surfaceLocalY) == Tile::Type::Block::Grass)
-        {
-            if (hashX(worldX, m_seed) % 3 == 0)
-            {
-                placeTree(chunk, x, surfaceLocalY + 1, worldX);
-            }
+        if (m_caveNoise.GetNoise(fx, static_cast<float>(surfaceY)) > CAVE_THRESHOLD) {
+            continue;
+        }
+
+        if (surfaceLocalY + 7 >= 0 && surfaceLocalY + 1 < chunkH) {
+            placeTree(chunk, x, surfaceLocalY + 1, worldX);
         }
     }
 }
 
-
-void WorldGenerator::generateChunk(Chunk& chunk) const
-{
+void WorldGenerator::generateChunk(Chunk& chunk) const {
     generateGround(chunk);
     generateVegetation(chunk);
 }

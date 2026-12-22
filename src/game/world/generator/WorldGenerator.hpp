@@ -8,7 +8,7 @@ class Chunk;
 class WorldGenerator
 {
 public:
-    explicit WorldGenerator(uint32_t seed = 1337);
+    explicit WorldGenerator(uint32_t seed = 0);
 
     void setSeed(uint32_t seed);
     [[nodiscard]] uint32_t getSeed() const noexcept { return m_seed; }
@@ -17,13 +17,13 @@ public:
 
 private:
     void configureNoises();
-    int calculateSurfaceY(const float fx) const;
-    void placeTree(Chunk& chunk, unsigned int localX, unsigned int baseLocalY, int worldX) const;
+    [[nodiscard]] int calculateSurfaceY(float fx) const;
+    void placeTree(Chunk& chunk, int localX, int baseLocalY, int worldX) const;
 
     void generateGround(Chunk& chunk) const;
     void generateVegetation(Chunk& chunk) const;
 
-    uint32_t m_seed = 1337;
+    uint32_t m_seed = 0;
 
     FastNoiseLite m_heightNoise;
     FastNoiseLite m_caveNoise;

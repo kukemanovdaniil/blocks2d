@@ -25,8 +25,8 @@ void GameState::onEnter()
             .maxMipmapLevel = 4
         });
     
-    for (int y = -20; y < 20; ++y) {
-        for (int x = -20; x < 20; ++x) {
+    for (int y = -60; y < 3; ++y) {
+        for (int x = -35; x < 35; ++x) {
             m_worldManager.createChunk({ x, y });
         }
     }
