@@ -1,10 +1,16 @@
+<p align="center">
+  <img alt="blocks2dfulllogo" src="https://github.com/user-attachments/assets/a9f68815-0c72-445f-909b-f4184e3d6106" />
 </p>
-  <img alt="blocks2dfulllogo" src="https://github.com/user-attachments/assets/a9f68815-0c72-445f-909b-f4184e3d6106" /><p align="center">
-</p>
+
 
 ---
 
-> 2D sandbox game. It runs on its own custom engine written in C++
+> Blocks2D is a cross-platform 2D sandbox game powered by a custom engine written in modern C++ (C++23) and OpenGL.
+
+I started this project with two main goals in mind:
+
+* **Performance on low-end hardware** — keeping memory usage low and frame rates stable even on older laptops without a dedicated GPU.
+* **Open-source learning resource** — building a clean, modular engine architecture that beginners can actually read, understand, and learn from without getting lost in millions of lines of code.
 
 > [!WARNING]
 > **This project is currently being rewritten from scratch**. The information in this README may be outdated and not reflect the current state of the codebase.
@@ -21,14 +27,10 @@
 
 ### Source
 
-* **From Git (Terminal)**
+* **From Git**
   ```sh
   git clone https://github.com/kukemanovdaniil/blocks2d && cd blocks2d
   ```
-
-* **From GitHub (Web)**
-  * Click on the green **"Code"** button at the top of this repository webpage
-  * Select **"Download ZIP"** from the dropdown menu and unpack the archive
 
 
 
@@ -67,9 +69,9 @@
 
 <p align="left">
   <img src="https://github.com/user-attachments/assets/ac4270e3-7531-43c8-9669-24c216a3ab47" width="100%" />
-  <img src="https://github.com/user-attachments/assets/dedad556-d694-4ade-86df-f5e14eae8313" width="33%" />
-  <img src="https://github.com/user-attachments/assets/dad1c714-e0b5-40f2-951c-8dab28795243" width="33%" />
-  <img src="https://github.com/user-attachments/assets/219ebb61-c6df-4189-b8d1-7c53b5e0ad88" width="33%" />
+  <img src="https://github.com/user-attachments/assets/dedad556-d694-4ade-86df-f5e14eae8313" width="32%" />
+  <img src="https://github.com/user-attachments/assets/dad1c714-e0b5-40f2-951c-8dab28795243" width="32%" />
+  <img src="https://github.com/user-attachments/assets/219ebb61-c6df-4189-b8d1-7c53b5e0ad88" width="32%" />
 </p>
 
 
@@ -108,13 +110,13 @@ cmake -B build_windows -DCMAKE_TOOLCHAIN_FILE=win64-toolchain.cmake -DCMAKE_BUIL
 ---
 
 ### Windows (native)
-```sh
-none, its placeholder
-```
+
+*Native Windows build instructions are coming soon (Windows binaries are currently cross-compiled from Linux via MinGW).*
+
 
 ---
 
 ### Cross-Compile Linux (Windows)
-```sh
-none, its placeholder
-```
+
+*Instructions for cross-compiling Linux builds from Windows are coming soon.*
+
