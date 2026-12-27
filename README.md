@@ -39,26 +39,26 @@ I started this project with two main goals in mind:
 
 # Controls
 
-Movement
+### Movement
 | Key / Action | Description |
 | :--- | :--- |
 | A, D | Movement |
 | Space | Jump |
 | Left Shift | Sprint |
 
-Camera
+### Camera
 | Key / Action | Description |
 | :--- | :--- |
 | Mouse Wheel | Change Zoom |
 
-Gameplay Action
+### Gameplay Action
 | Key / Action | Description |
 | :--- | :--- |
 | R | Change Build Mode |
 | Left Click | Place Block |
 | Right Click | Break Block |
 
-Hotkeys
+### Hotkeys
 | Key / Action | Description |
 | :--- | :--- |
 | F11 | Toggle Fullscreen |
@@ -80,7 +80,10 @@ Hotkeys
 
 One of the main goals of Blocks2D is to keep the codebase clean and easy to follow. Instead of using global singletons, the engine relies on explicit dependency injection and a clear separation between game logic and rendering.
 
-<img src="https://github.com/user-attachments/assets/1f4e2941-6f2a-4a50-8049-b2356152240e" /><?xml version="1.0" encoding="UTF-8"?>
+<p align="left">
+  <img alt="Blocks2D Architecture" src="https://github.com/user-attachments/assets/1f4e2941-6f2a-4a50-8049-b2356152240e" width="90%" />
+</p>
+
 
 # Build
 
