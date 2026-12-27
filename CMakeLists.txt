@@ -36,11 +36,6 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glfw)
 
-
-
-
-
-
 # ==========================================
 # FETCH GLM
 # ==========================================
@@ -51,11 +46,6 @@ FetchContent_Declare(
     UPDATE_DISCONNECTED ON
 )
 FetchContent_MakeAvailable(glm)
-
-
-
-
-
 
 # ==========================================
 # FETCH GLAD
@@ -70,11 +60,6 @@ set(GLAD_PROFILE "core" CACHE STRING "" FORCE)
 set(GLAD_API "gl=3.3" CACHE STRING "" FORCE)
 set(GLAD_GENERATOR "c" CACHE STRING "" FORCE)
 FetchContent_MakeAvailable(glad)
-
-
-
-
-
 
 # ==========================================
 # FETCH IMGUI
@@ -95,11 +80,6 @@ set(IMGUI_SOURCES
     "${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp"
     "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
 )
-
-
-
-
-
 
 # ==========================================
 # FETCH FAST NOISE LITE
@@ -146,6 +126,7 @@ target_include_directories(Blocks2d PRIVATE
     "${imgui_SOURCE_DIR}/backends"
     "${fastnoise_lite_SOURCE_DIR}/Cpp"
     ${CMAKE_SOURCE_DIR}/libs/stb
+    ${CMAKE_SOURCE_DIR}/libs/json
 )
 
 

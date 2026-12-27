@@ -59,6 +59,8 @@ public:
     void drawQuad(const glm::vec2& position, const glm::vec2& size, const glm::vec4& color);
     
     void drawQuad(const glm::vec2& position, const glm::vec2& size, const Texture& texture, const glm::vec4& tint = { 1.0f, 1.0f, 1.0f, 1.0f });
+    void drawGradientQuad(const glm::vec2& position, const glm::vec2& size, const glm::vec4& topColor, const glm::vec4& bottomColor);
+
 
     void drawMesh(const RenderMesh& mesh);
     void drawMesh(const RenderMesh& mesh, const Texture& texture);

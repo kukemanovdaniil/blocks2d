@@ -11,7 +11,7 @@
 class WorldManager
 {
 public:
-    WorldManager() = default;
+    explicit WorldManager(uint32_t seed = 0) : m_generator(seed) {}
     ~WorldManager() = default;
 
     WorldManager(const WorldManager&) = delete;

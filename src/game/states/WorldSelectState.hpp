@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "src/engine/state/State.hpp"
+#include "src/game/world/info/WorldInfo.hpp"
 
 class MenuState;
 
@@ -21,7 +22,7 @@ public:
 
 private:
     MenuState& m_menu;
-    std::vector<std::string> m_worlds;
+    std::vector<WorldInfo> m_worlds;
 
     static constexpr ImGuiWindowFlags m_windowFlags =
         ImGuiWindowFlags_NoTitleBar |

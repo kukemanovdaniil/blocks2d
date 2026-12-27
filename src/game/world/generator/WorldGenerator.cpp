@@ -5,19 +5,16 @@
 #include <cstdlib>
 
 namespace {
-    constexpr int BASE_SURFACE_Y = 22;
     constexpr float HEIGHT_AMPLITUDE = 28.0f;
-    constexpr int DIRT_DEPTH = 4;
 
     constexpr float CAVE_THRESHOLD = 0.25f;
     constexpr float COAL_THRESHOLD = 0.82f;
     constexpr float IRON_THRESHOLD = 0.93f;
-    constexpr int COAL_MIN_DEPTH = 20;
-    constexpr int IRON_MIN_DEPTH = 45;
-    constexpr int BASALT_MIN_DEPTH = 200;
-    constexpr int MANTLE_MIN_DEPTH = 450;
-    constexpr int CRUST_MIN_DEPTH = 700;
-    constexpr int CRIMSONITE_MIN_DEPTH = 725;
+    constexpr float NETHER_CAVE_THRESHOLD = -0.15f;
+
+    constexpr float LAYER_BLEND_AMPLITUDE = 25.0f;
+    constexpr float VOID_BLEND_AMPLITUDE = 55.0f;
+    constexpr float CRUST_BLEND_AMPLITUDE = 4.0f;
 
     constexpr int TREE_CHANCE_MOD = 3;
     constexpr int MAX_CROWN_RADIUS = 2;
@@ -56,10 +53,16 @@ void WorldGenerator::configureNoises() {
     m_oreNoise.SetSeed(baseSeed + 200);
     m_oreNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
     m_oreNoise.SetFrequency(0.04f);
+
+    m_netherNoise.SetSeed(baseSeed + 300);
+    m_netherNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    m_netherNoise.SetFractalType(FastNoiseLite::FractalType_FBm);
+    m_netherNoise.SetFractalOctaves(3);
+    m_netherNoise.SetFrequency(0.015f);
 }
 
 int WorldGenerator::calculateSurfaceY(const float fx) const {
-    return BASE_SURFACE_Y + static_cast<int>(m_heightNoise.GetNoise(fx, 0.0f) * HEIGHT_AMPLITUDE);
+    return WorldLayerConstants::BASE_SURFACE_Y + static_cast<int>(m_heightNoise.GetNoise(fx, 0.0f) * HEIGHT_AMPLITUDE);
 }
 
 void WorldGenerator::placeTree(Chunk& chunk, int localX, int baseLocalY, int worldX) const {
@@ -108,11 +111,12 @@ void WorldGenerator::generateGround(Chunk& chunk) const {
         const int surfaceY = calculateSurfaceY(fx);
 
         const uint32_t colHash = hashX(worldX, m_seed);
-        const int dirtDepth = DIRT_DEPTH + static_cast<int>(colHash % 2u);
-        const int basaltDepth = BASALT_MIN_DEPTH + static_cast<int>((colHash >> 8) % 6u);
-        const int mantleDepth = MANTLE_MIN_DEPTH + static_cast<int>((colHash >> 8) % 6u);
-        const int crustDepth = CRUST_MIN_DEPTH + static_cast<int>((colHash >> 4) % 6u);
-        const int crimsoniteDepth = CRIMSONITE_MIN_DEPTH + static_cast<int>((colHash >> 4) % 6u);
+        const int dirtDepth = WorldLayerConstants::DIRT_DEPTH + static_cast<int>(colHash % 2u);
+        const int basaltDepth = WorldLayerConstants::BASALT_MIN_DEPTH + static_cast<int>((colHash >> 4) % 6u);
+        const int mantleDepth = WorldLayerConstants::MANTLE_MIN_DEPTH + static_cast<int>((colHash >> 8) % 6u);
+        const int crustDepth = WorldLayerConstants::CRUST_MIN_DEPTH + static_cast<int>((colHash >> 12) % 6u);
+        const int crimsoniteDepth = WorldLayerConstants::CRIMSONITE_MIN_DEPTH + static_cast<int>((colHash >> 16) % 6u);
+        const int voidDepth = WorldLayerConstants::NETHER_VOID_DEPTH + static_cast<int>((colHash >> 20) % 12u);
 
         for (unsigned int y = 0; y < ChunkConstants::CHUNK_H; ++y) {
             const int worldY = baseBlock.y + static_cast<int>(y);
@@ -123,61 +127,96 @@ void WorldGenerator::generateGround(Chunk& chunk) const {
             const float fy = static_cast<float>(worldY);
             const int depth = surfaceY - worldY;
 
-            Tile::Type::Block blockType = Tile::Type::Block::Stone;
-            Tile::Type::Wall wallType = Tile::Type::Wall::Stone;
+            if (depth >= voidDepth) {
+                continue;
+            }
+
+            const float blendNoise = m_oreNoise.GetNoise(fx * 1.5f + 1000.0f, fy * 1.5f);
+            const float fDepth = static_cast<float>(depth);
+
+            const float blendedDepth = fDepth + blendNoise * LAYER_BLEND_AMPLITUDE;
+            const float blendedVoidDepth = fDepth + blendNoise * VOID_BLEND_AMPLITUDE;
+            const float crustBlendedDepth = fDepth + blendNoise * CRUST_BLEND_AMPLITUDE;
+
+            Tile::Type::Block blockType = Tile::Type::Block::Air;
+            Tile::Type::Wall wallType = Tile::Type::Wall::Air;
 
             if (depth == 0) {
                 blockType = Tile::Type::Block::Grass;
-                wallType = Tile::Type::Wall::Grass;
+                wallType  = Tile::Type::Wall::Grass;
             } else if (depth <= dirtDepth) {
                 blockType = Tile::Type::Block::Dirt;
-                wallType = Tile::Type::Wall::Dirt;
-            } else if (depth >= basaltDepth && depth <= mantleDepth) {
+                wallType  = Tile::Type::Wall::Dirt;
+            } else if (blendedDepth < static_cast<float>(basaltDepth)) {
+                blockType = Tile::Type::Block::Stone;
+                wallType  = Tile::Type::Wall::Stone;
+            } else if (blendedDepth < static_cast<float>(mantleDepth)) {
                 blockType = Tile::Type::Block::Basalt;
-                wallType = Tile::Type::Wall::Basalt;
-            } else if (depth >= mantleDepth && depth <= crustDepth) {
+                wallType  = Tile::Type::Wall::Basalt;
+            } else if (crustBlendedDepth < static_cast<float>(crustDepth)) {
                 blockType = Tile::Type::Block::Mantle;
-                wallType = Tile::Type::Wall::Mantle;
-            } else if (depth >= crustDepth && depth <= crimsoniteDepth) {
+                wallType  = Tile::Type::Wall::Mantle;
+            } else if (crustBlendedDepth < static_cast<float>(crimsoniteDepth)) {
                 blockType = Tile::Type::Block::Crust;
-                wallType = Tile::Type::Wall::Crust;
-            } else if (depth >= crimsoniteDepth) {
+                wallType  = Tile::Type::Wall::Crust;
+            } else {
                 blockType = Tile::Type::Block::Crimsonite;
-                wallType = Tile::Type::Wall::Crimsonite;
-            }   
+                wallType  = Tile::Type::Wall::Crimsonite;
+            }
 
-            if (depth > dirtDepth && depth < basaltDepth) {
-                if (depth >= IRON_MIN_DEPTH && m_oreNoise.GetNoise(fx + 500.0f, fy) > IRON_THRESHOLD) {
+            if (blockType == Tile::Type::Block::Crust) {
+                chunk.setBlock(x, y, blockType);
+                chunk.setWall(x, y, wallType);
+                continue;
+            }
+
+            if (blockType == Tile::Type::Block::Stone) {
+                if (depth >= WorldLayerConstants::IRON_MIN_DEPTH && m_oreNoise.GetNoise(fx + 500.0f, fy) > IRON_THRESHOLD) {
                     blockType = Tile::Type::Block::Iron_ore;
-                } else if (depth >= COAL_MIN_DEPTH && m_oreNoise.GetNoise(fx, fy) > COAL_THRESHOLD) {
+                } else if (depth >= WorldLayerConstants::COAL_MIN_DEPTH && m_oreNoise.GetNoise(fx, fy) > COAL_THRESHOLD) {
                     blockType = Tile::Type::Block::Coal_ore;
                 }
             }
             
-            float caveBonus = std::min(static_cast<float>(depth) / 1000.0f, 0.67f);
-            if (depth <= basaltDepth )
-            {
-                if (!(depth >= crustDepth && depth <= crimsoniteDepth))
-                {
-                    if (m_caveNoise.GetNoise(fx, fy) > CAVE_THRESHOLD)
-                    {
-                        blockType = Tile::Type::Block::Air;
+            if (blockType == Tile::Type::Block::Crimsonite) {
+                const float netherNoise = m_netherNoise.GetNoise(fx * 0.5f, fy * 1.8f);
+
+                const int distFromCeiling = depth - crimsoniteDepth;
+                const float ceilingDensity = (distFromCeiling < 12)
+                    ? (1.0f - static_cast<float>(distFromCeiling) / 18.0f) * 0.65f
+                    : 0.0f;
+
+                float voidDecay = 0.0f;
+                if (depth > WorldLayerConstants::NETHER_FADE_START_DEPTH) {
+                    const float t = static_cast<float>(depth - WorldLayerConstants::NETHER_FADE_START_DEPTH) /
+                                    static_cast<float>(voidDepth - WorldLayerConstants::NETHER_FADE_START_DEPTH);
+                    voidDecay = t * 1.15f;
+                }
+
+                if (netherNoise - ceilingDensity + voidDecay > NETHER_CAVE_THRESHOLD) {
+                    blockType = Tile::Type::Block::Air;
+
+                    if (blendedVoidDepth > WorldLayerConstants::NETHER_FADE_START_DEPTH + 120) {
+                        wallType = Tile::Type::Wall::Air;
                     }
                 }
-            } else
-            {
-                if ((m_caveNoise.GetNoise(fx, fy) + caveBonus / 1.0f) > CAVE_THRESHOLD)
-                {
+            } else {
+                const float caveBonus = (depth > basaltDepth)
+                    ? std::min(static_cast<float>(depth) / 2500.0f, 0.45f)
+                    : 0.0f;
+
+                if (m_caveNoise.GetNoise(fx, fy) + caveBonus > CAVE_THRESHOLD) {
                     blockType = Tile::Type::Block::Air;
                 }
             }
 
-            
             chunk.setBlock(x, y, blockType);
             chunk.setWall(x, y, wallType);
         }
     }
 }
+
+
 
 
 void WorldGenerator::generateVegetation(Chunk& chunk) const {

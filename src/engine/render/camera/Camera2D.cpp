@@ -38,6 +38,12 @@ const glm::mat4& Camera2D::getViewProjectionMatrix()
     return m_viewProjectionMatrix;
 }
 
+const AABB& Camera2D::getVisibleAABB()
+{
+    getViewProjectionMatrix();
+    return m_visibleAABB;
+}
+
 void Camera2D::recalculateMatrices(float width, float height)
 {
     m_lastWidth = width;
@@ -45,6 +51,9 @@ void Camera2D::recalculateMatrices(float width, float height)
 
     const float halfWidth = (width * 0.5f) / m_zoom;
     const float halfHeight = (height * 0.5f) / m_zoom;
+
+    m_visibleAABB.min = { m_position.x - halfWidth, m_position.y - halfHeight };
+    m_visibleAABB.max = { m_position.x + halfWidth, m_position.y + halfHeight };
 
     const glm::mat4 projection = glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -1.0f, 1.0f);
     const glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(-m_position, 0.0f));

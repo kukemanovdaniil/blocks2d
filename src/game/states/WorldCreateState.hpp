@@ -21,6 +21,7 @@ public:
 
 private:
     MenuState& m_menu;
+    std::array<char, 32> m_seedBuffer{};
     std::array<char, 64> m_nameBuffer{};
     std::string m_errorMessage;
 

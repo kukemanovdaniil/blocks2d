@@ -3,6 +3,8 @@
 #include "src/game/world/WorldManager.hpp"
 #include "src/game/world/chunk/Chunk.hpp"
 #include "src/game/world/chunk/tile/Tile.hpp"
+#include "src/engine/render/camera/Camera2D.hpp"
+#include <ranges>
 
 namespace
 {
@@ -41,7 +43,7 @@ namespace
     }
 }
 
-void ChunkRenderer::render(WorldManager& world, RenderManager& renderer, const Texture& atlas)
+void ChunkRenderer::render(WorldManager& world, RenderManager& renderer, const Texture& atlas, Camera2D& camera)
 {
     const auto& chunks = world.getChunks();
 
@@ -49,23 +51,40 @@ void ChunkRenderer::render(WorldManager& world, RenderManager& renderer, const T
         return !chunks.contains(pair.first);
     });
 
-    for (const auto& [pos, chunkPtr] : chunks)
+    const AABB& view = camera.getVisibleAABB();
+
+    constexpr float chunkWorldW = static_cast<float>(ChunkConstants::CHUNK_W * Tile::TILE_SIZE);
+    constexpr float chunkWorldH = static_cast<float>(ChunkConstants::CHUNK_H * Tile::TILE_SIZE);
+
+    const int minChunkX = static_cast<int>(std::floor(view.min.x / chunkWorldW));
+    const int maxChunkX = static_cast<int>(std::floor(view.max.x / chunkWorldW));
+    const int minChunkY = static_cast<int>(std::floor(view.min.y / chunkWorldH));
+    const int maxChunkY = static_cast<int>(std::floor(view.max.y / chunkWorldH));
+
+    for (int cy = minChunkY; cy <= maxChunkY; ++cy)
     {
-        if (!chunkPtr || chunkPtr->isEmpty())
+        for (int cx = minChunkX; cx <= maxChunkX; ++cx)
         {
-            continue;
-        }
+            const glm::ivec2 chunkPos{ cx, cy };
+            const auto chunkIt = chunks.find(chunkPos);
+            if (chunkIt == chunks.end() || !chunkIt->second || chunkIt->second->isEmpty())
+            {
+                continue;
+            }
 
-        if (chunkPtr->isDirty())
-        {
-            rebuildMesh(*chunkPtr, m_meshes[pos], atlas);
-            chunkPtr->clearDirty();
-        }
+            Chunk& chunk = *chunkIt->second;
 
-        const auto it = m_meshes.find(pos);
-        if (it != m_meshes.end() && !it->second.isEmpty())
-        {
-            renderer.drawMesh(it->second, atlas);
+            if (chunk.isDirty())
+            {
+                rebuildMesh(chunk, m_meshes[chunkPos], atlas);
+                chunk.clearDirty();
+            }
+
+            const auto meshIt = m_meshes.find(chunkPos);
+            if (meshIt != m_meshes.end() && !meshIt->second.isEmpty())
+            {
+                renderer.drawMesh(meshIt->second, atlas);
+            }
         }
     }
 }

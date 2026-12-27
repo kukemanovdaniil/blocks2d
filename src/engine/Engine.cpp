@@ -4,9 +4,10 @@
 #include <memory>
 #include <glm/vec2.hpp>
 
-#include "engine/render/RenderManager.hpp"
-#include "engine/tick/TickManager.hpp"
-#include "filesystem/FileSystem.hpp"
+#include "engine/input/InputManager.hpp"
+#include "src/engine/render/RenderManager.hpp"
+#include "src/engine/tick/TickManager.hpp"
+#include "src/engine/filesystem/FileSystem.hpp"
 #include "src/game/states/MenuState.hpp"
 
 Engine::~Engine()
@@ -34,12 +35,15 @@ bool Engine::init()
     m_uiManager = std::make_unique<UiManager>(m_window->getNativeWindow());
 
     m_stateManager = std::make_unique<StateManager>();
+
+    m_inputManager = std::make_unique<InputManager>(m_window->getNativeWindow());
     
     m_context = std::make_unique<EngineContext>(EngineContext{ 
         *m_window,
         *m_renderManager,
         *m_tickManager,
-        *m_stateManager
+        *m_stateManager,
+        *m_inputManager
     });
     m_stateManager->setContext(m_context.get());
 
@@ -55,6 +59,8 @@ void Engine::run()
     {
         m_window->poolEvents();
         m_window->processInput();
+
+        m_inputManager->update();
 
         m_tickManager->update();
 

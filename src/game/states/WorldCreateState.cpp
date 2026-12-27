@@ -1,9 +1,12 @@
 #include "WorldCreateState.hpp"
 
+#include <charconv>
 #include <cstdio>
-#include <filesystem>
+#include <functional>
 #include <memory>
+#include <random>
 #include <string_view>
+#include <json.hpp>
 
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
@@ -11,10 +14,34 @@
 #include "src/game/states/GameState.hpp"
 #include "src/game/states/MenuState.hpp"
 #include "src/game/states/WorldSelectState.hpp"
+#include "src/game/world/storage/WorldStorage.hpp"
+
+namespace
+{
+    [[nodiscard]] uint32_t parseOrGenerateSeed(std::string_view seedText)
+    {
+        if (seedText.empty())
+        {
+            std::random_device rd;
+            return rd();
+        }
+
+        uint32_t numericSeed = 0;
+        const auto [ptr, ec] = std::from_chars(seedText.data(), seedText.data() + seedText.size(), numericSeed);
+        if (ec == std::errc{} && ptr == seedText.data() + seedText.size())
+        {
+            return numericSeed;
+        }
+
+        return static_cast<uint32_t>(std::hash<std::string_view>{}(seedText));
+    }
+}
 
 void WorldCreateState::onEnter()
 {
     m_errorMessage.clear();
+    m_seedBuffer.fill('\0');
+
     const size_t count = FileSystem::getDirectoryCount(FileSystem::getWorldsPath());
     std::snprintf(m_nameBuffer.data(), m_nameBuffer.size(), "World_%zu", count + 1);
 }
@@ -43,8 +70,14 @@ void WorldCreateState::render()
             m_errorMessage.clear();
         }
 
+        ImGui::Spacing();
+        ImGui::Text("Seed (optional)");
+        ImGui::SetNextItemWidth(200.0f);
+        ImGui::InputTextWithHint("##worldSeed", "Random", m_seedBuffer.data(), m_seedBuffer.size());
+
         if (!m_errorMessage.empty())
         {
+            ImGui::Spacing();
             ImGui::TextColored(ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "%s", m_errorMessage.c_str());
         }
 
@@ -64,20 +97,15 @@ void WorldCreateState::render()
             }
             else
             {
-                std::error_code ec;
-                const auto worldPath = FileSystem::getWorldsPath(worldName);
+                const uint32_t seed = parseOrGenerateSeed(m_seedBuffer.data());
 
-                if (std::filesystem::exists(worldPath, ec))
+                if (auto createdWorld = WorldStorage::createWorld(worldName, seed))
                 {
-                    m_errorMessage = "World already exists";
-                }
-                else if (std::filesystem::create_directories(worldPath, ec) && !ec)
-                {
-                    stateManager.changeState(std::make_unique<GameState>());
+                    stateManager.changeState(std::make_unique<GameState>(std::move(*createdWorld)));
                 }
                 else
                 {
-                    m_errorMessage = "Failed to create folder";
+                    m_errorMessage = "World already exists";
                 }
             }
         }

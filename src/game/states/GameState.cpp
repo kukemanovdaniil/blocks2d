@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "engine/state/StateManager.hpp"
+#include "game/world/info/WorldInfo.hpp"
 #include "glm/fwd.hpp"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
@@ -11,6 +12,13 @@
 #include "src/engine/render/RenderManager.hpp"
 #include "src/engine/tick/TickManager.hpp"
 #include "src/game/states/MenuState.hpp"
+#include "src/engine/window/Window.hpp"
+
+GameState::GameState(WorldInfo worldInfo)
+    : m_worldInfo(std::move(worldInfo))
+    , m_worldManager(m_worldInfo.seed)
+{
+}
 
 void GameState::onEnter()
 {
@@ -25,19 +33,26 @@ void GameState::onEnter()
             .maxMipmapLevel = 4
         });
     
-    for (int y = -60; y < 3; ++y) {
-        for (int x = -35; x < 35; ++x) {
+    for (int y = -50; y < 5; ++y) {
+        for (int x = -15; x < 15; ++x) {
             m_worldManager.createChunk({ x, y });
         }
     }
 
+    m_camPos = m_worldInfo.spawnPoint;
+    m_camZoom = m_worldInfo.zoom;
 
-    m_camera.setPosition({ 32.0f, 20.0f });
-    m_camera.setZoom(32.0f);
+    m_camera.setPosition(m_camPos);
+    m_camera.setZoom(m_camZoom);
 }
 
 void GameState::onExit()
 {
+    m_worldInfo.spawnPoint = m_camera.getPosition();
+    m_worldInfo.zoom = m_camera.getZoom();
+    
+    WorldStorage::saveWorldInfo(m_worldInfo);
+    
     m_atlasTexture.reset();
 }
 
@@ -48,17 +63,15 @@ void GameState::update()
 void GameState::render()
 {
     auto& renderer = m_context->renderer;
+    auto& window = m_context->window;
 
-    static float bgColor[4] = { 0.55f, 0.80f, 1.0f, 1.0f };
-    static glm::vec2 camPos = { 32.0f, 20.0f };
-    static float camZoom = 32.0f;
-
-    renderer.clear(bgColor[0], bgColor[1], bgColor[2], bgColor[3]);
-
+    renderer.clear(0.65f, 0.85f, 1.00f, 1.0f);
+    
     renderer.beginScene(m_camera);
+    
     if (m_atlasTexture)
     {
-        m_chunkRenderer.render(m_worldManager, renderer, *m_atlasTexture);
+        m_chunkRenderer.render(m_worldManager, renderer, *m_atlasTexture, m_camera);
     }
     renderer.endScene();
 
@@ -73,13 +86,13 @@ void GameState::render()
         ImGui::Text("Mouse Pos: (%.0f, %.0f)", io.MousePos.x, io.MousePos.y);
 
         ImGui::SeparatorText("Camera 2D Controls");
-        if (ImGui::DragFloat2("Position (X, Y)", &camPos.x, 0.5f))
+        if (ImGui::DragFloat2("Position (X, Y)", &m_camPos.x, 0.5f))
         {
-            m_camera.setPosition(camPos);
+            m_camera.setPosition(m_camPos);
         }
-        if (ImGui::DragFloat("Zoom", &camZoom, 0.05f, 0.1f, FLT_MAX))
+        if (ImGui::DragFloat("Zoom", &m_camZoom, 0.05f, 0.1f, FLT_MAX))
         {
-            m_camera.setZoom(camZoom);
+            m_camera.setZoom(m_camZoom);
         }
         if (ImGui::Button("Create chunk (on camera center)", ImVec2(-1.0f, 0.0f)))
         {
@@ -88,10 +101,10 @@ void GameState::render()
         }
         if (ImGui::Button("Reset Camera", ImVec2(-1.0f, 0.0f)))
         {
-            camPos = { 32.0f, 20.0f };
-            camZoom = 32.0f;
-            m_camera.setPosition(camPos);
-            m_camera.setZoom(camZoom);
+            m_camPos = { 32.0f, 20.0f };
+            m_camZoom = 32.0f;
+            m_camera.setPosition(m_camPos);
+            m_camera.setZoom(m_camZoom);
         }
         if (ImGui::Button("main menu", ImVec2(-1.0f, 0.0f)))
         {

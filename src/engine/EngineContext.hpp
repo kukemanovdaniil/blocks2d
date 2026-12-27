@@ -4,6 +4,7 @@ class Window;
 class RenderManager;
 class TickManager;
 class StateManager;
+class InputManager;
 
 struct EngineContext
 {
@@ -11,4 +12,5 @@ struct EngineContext
     RenderManager& renderer;
     TickManager& tickManager;
     StateManager& stateManager;
+    InputManager& inputManager;
 };

@@ -11,6 +11,7 @@
 
 class Chunk;
 class WorldManager;
+class Camera2D;
 
 class ChunkRenderer
 {
@@ -21,7 +22,7 @@ public:
     ChunkRenderer(const ChunkRenderer&) = delete;
     ChunkRenderer& operator=(const ChunkRenderer&) = delete;
 
-    void render(WorldManager& world, RenderManager& renderer, const Texture& atlas);
+    void render(WorldManager& world, RenderManager& renderer, const Texture& atlas, Camera2D& camera);
 
 private:
     void rebuildMesh(const Chunk& chunk, RenderMesh& mesh, const Texture& atlas);
