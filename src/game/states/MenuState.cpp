@@ -3,12 +3,12 @@
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/log/Log.hpp"
 #include "src/engine/render/RenderManager.hpp"
-#include "src/game/states/MainMenuState.hpp"
+#include "src/game/states/MenuButtonsState.hpp"
 
 void MenuState::onEnter()
 {
     Log::print("start MenuState");
-    setSubState(std::make_unique<MainMenuState>(*this));
+    setSubState(std::make_unique<MenuButtonsState>(*this));
     applyPendingSubState();
 }
 

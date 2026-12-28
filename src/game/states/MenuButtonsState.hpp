@@ -5,10 +5,10 @@
 
 class MenuState;
 
-class MainMenuState final : public State
+class MenuButtonsState final : public State
 {
 public:
-    explicit MainMenuState(MenuState& menu) noexcept : m_menu(menu) {}
+    explicit MenuButtonsState(MenuState& menu) noexcept : m_menu(menu) {}
 
     void onEnter() override;
     void onExit() override;

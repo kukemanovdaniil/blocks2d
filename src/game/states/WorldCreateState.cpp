@@ -63,7 +63,8 @@ void WorldCreateState::render()
 
     if (ImGui::Begin("createWorld", nullptr, m_windowFlags))
     {
-        ImGui::Text("World Name");
+        ImGui::SeparatorText("Create World");
+        ImGui::Text("Name");
         ImGui::SetNextItemWidth(200.0f);
         if (ImGui::InputText("##worldName", m_nameBuffer.data(), m_nameBuffer.size()))
         {
@@ -71,7 +72,7 @@ void WorldCreateState::render()
         }
 
         ImGui::Spacing();
-        ImGui::Text("Seed (optional)");
+        ImGui::Text("Seed");
         ImGui::SetNextItemWidth(200.0f);
         ImGui::InputTextWithHint("##worldSeed", "Random", m_seedBuffer.data(), m_seedBuffer.size());
 
@@ -83,7 +84,7 @@ void WorldCreateState::render()
 
         ImGui::Separator();
 
-        if (ImGui::Button("create", ImVec2(200, 40)))
+        if (ImGui::Button("Create", ImVec2(200, 40)))
         {
             const std::string_view worldName(m_nameBuffer.data());
 
@@ -110,7 +111,7 @@ void WorldCreateState::render()
             }
         }
 
-        if (ImGui::Button("back", ImVec2(200, 40)))
+        if (ImGui::Button("Back", ImVec2(200, 40)))
         {
             m_menu.setSubState(std::make_unique<WorldSelectState>(m_menu));
         }

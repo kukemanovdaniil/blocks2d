@@ -1,24 +1,26 @@
-#include "MainMenuState.hpp"
+#include "MenuButtonsState.hpp"
 
+#include <ios>
 #include <memory>
+#include "imgui.h"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/window/Window.hpp"
 #include "src/game/states/MenuState.hpp"
 #include "src/game/states/WorldSelectState.hpp"
 
-void MainMenuState::onEnter()
+void MenuButtonsState::onEnter()
 {
 }
 
-void MainMenuState::onExit()
+void MenuButtonsState::onExit()
 {
 }
 
-void MainMenuState::update()
+void MenuButtonsState::update()
 {
 }
 
-void MainMenuState::render()
+void MenuButtonsState::render()
 {
     auto& window = m_context->window;
 
@@ -27,12 +29,13 @@ void MainMenuState::render()
 
     if (ImGui::Begin("mainMenuButtons", nullptr, m_windowFlags))
     {
-        if (ImGui::Button("worlds", ImVec2(200, 40)))
+        ImGui::SeparatorText("Blocks2d");
+        if (ImGui::Button("Worlds", ImVec2(200, 40)))
         {
             m_menu.setSubState(std::make_unique<WorldSelectState>(m_menu));
         }
 
-        if (ImGui::Button("exit", ImVec2(200, 40)))
+        if (ImGui::Button("Exit", ImVec2(200, 40)))
         {
             window.close();
         }

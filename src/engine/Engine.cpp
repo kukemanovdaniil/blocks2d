@@ -18,7 +18,7 @@ bool Engine::init()
 {
     FileSystem::init();
     
-    m_window = std::make_unique<Window>(1280, 720, "blocks2d", true);
+    m_window = std::make_unique<Window>(1280, 720, "Blocks2d", true);
     if (!m_window->isValid())
     {
         return false;
