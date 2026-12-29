@@ -9,6 +9,7 @@
 #include "src/engine/tick/TickManager.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/game/states/MenuState.hpp"
+#include "src/engine/config/CMakeConfig.hpp"
 
 Engine::~Engine()
 {
@@ -18,7 +19,9 @@ bool Engine::init()
 {
     FileSystem::init();
     
-    m_window = std::make_unique<Window>(1280, 720, "Blocks2d", true);
+    const char* title = Config::CMake::FULL_TITLE;
+    
+    m_window = std::make_unique<Window>(1280, 720, title, true);
     if (!m_window->isValid())
     {
         return false;

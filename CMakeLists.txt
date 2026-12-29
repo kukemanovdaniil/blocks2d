@@ -1,11 +1,17 @@
 cmake_minimum_required(VERSION 3.28)
 project(blocks2d VERSION 1.0.0 LANGUAGES C CXX)
 
+set(PROJECT_STAGE "pre-alpha")
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-
+if(PROJECT_STAGE STREQUAL "")
+    set(PROJECT_FULL_TITLE "${PROJECT_NAME} ${PROJECT_VERSION}")
+else()
+    set(PROJECT_FULL_TITLE "${PROJECT_NAME} ${PROJECT_VERSION} ${PROJECT_STAGE}")
+endif()
 
 
 
@@ -118,6 +124,10 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
 
 add_executable(Blocks2d ${PROJECT_SOURCES} ${IMGUI_SOURCES})
 
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/config/CMakeConfig.hpp.in"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/config/CMakeConfig.hpp"
+)
 
 target_include_directories(Blocks2d PRIVATE 
     "${CMAKE_CURRENT_SOURCE_DIR}"

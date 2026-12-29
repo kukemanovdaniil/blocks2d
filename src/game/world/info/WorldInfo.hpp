@@ -10,6 +10,6 @@ struct WorldInfo
     std::string folderName;
     uint32_t seed = 1337;
     uint64_t playTimeTicks = 0;
-    glm::vec2 spawnPoint{ 0.0f, 0.0f };
-    float zoom = 0.0f;
+    glm::vec2 spawnPoint{ 0.0f, 60.0f };
+    float zoom = 8.0f;
 };

@@ -1,0 +1,11 @@
+#pragma once 
+
+namespace Config {
+    namespace CMake {
+    inline constexpr const char* TITLE = "@PROJECT_NAME@";
+    inline constexpr const char* VERSION = "@PROJECT_VERSION@";
+    inline constexpr const char* STAGE = "@PROJECT_STAGE@";
+    
+    inline const char* FULL_TITLE = "@PROJECT_FULL_TITLE@";
+    }
+}
