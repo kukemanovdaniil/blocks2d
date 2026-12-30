@@ -58,9 +58,10 @@ I started this project with two main goals in mind:
 | Left Click | Place Block |
 | Right Click | Break Block |
 
-### Hotkeys
+### Hotkeys (global)
 | Key / Action | Description |
 | :--- | :--- |
+| F1 | Toggle UI Visibility |
 | F11 | Toggle Fullscreen |
 
 
