@@ -53,6 +53,7 @@ I started this project with two main goals in mind:
 ### Gameplay Action
 | Key / Action | Description |
 | :--- | :--- |
+| Escape | Settings |
 | R | Change Build Mode |
 | Left Click | Place Block |
 | Right Click | Break Block |
