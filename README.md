@@ -27,7 +27,7 @@ I started this project with two main goals in mind:
 
 ### Source
 
-* **From Git**
+* **From Git (Terminal)**
   ```sh
   git clone https://github.com/kukemanovdaniil/blocks2d && cd blocks2d
   ```
