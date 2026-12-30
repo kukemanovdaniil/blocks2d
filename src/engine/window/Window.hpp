@@ -19,6 +19,10 @@ public:
 
     void setMinimumSize(glm::ivec2 size) noexcept;
 
+    void setFullscreen(bool enabled) noexcept;
+    void switchFullscreen() noexcept;
+    [[nodiscard]] bool isFullscreen() const noexcept;
+
     void processInput() const;
 
     bool isValid();
@@ -34,4 +38,9 @@ private:
     bool m_isInitialized = false;
 
     GLFWwindow* m_window = nullptr;
+
+    bool m_isFullscreen = false;
+
+    glm::ivec2 m_windowedPos{ 100, 100 };
+    glm::ivec2 m_windowedSize{ 1280, 720 };
 };

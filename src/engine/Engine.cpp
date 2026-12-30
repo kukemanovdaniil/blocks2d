@@ -1,6 +1,8 @@
 #include "Engine.hpp"
 
 #include <glad/glad.h>
+#include <GLFW/glfw3.h>
+
 #include <memory>
 #include <glm/vec2.hpp>
 
@@ -64,6 +66,11 @@ void Engine::run()
         m_window->processInput();
 
         m_inputManager->update();
+
+        if (m_inputManager->isKeyPressed(GLFW_KEY_F11))
+        {
+            m_window->switchFullscreen();
+        }
 
         m_tickManager->update();
 

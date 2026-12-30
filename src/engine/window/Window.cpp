@@ -127,3 +127,47 @@ GLFWwindow* Window::getNativeWindow() const noexcept
 {
     return m_window;
 }
+
+void Window::setFullscreen(bool enabled) noexcept
+{
+    if (!m_window || m_isFullscreen == enabled)
+    {
+        return;
+    }
+
+    if (enabled)
+    {
+        glfwGetWindowPos(m_window, &m_windowedPos.x, &m_windowedPos.y);
+        glfwGetWindowSize(m_window, &m_windowedSize.x, &m_windowedSize.y);
+
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        if (!monitor)
+        {
+            return;
+        }
+
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+        if (!mode)
+        {
+            return;
+        }
+
+        glfwSetWindowMonitor(m_window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+        m_isFullscreen = true;
+    }
+    else
+    {
+        glfwSetWindowMonitor(m_window, nullptr, m_windowedPos.x, m_windowedPos.y, m_windowedSize.x, m_windowedSize.y, 0);
+        m_isFullscreen = false;
+    }
+}
+
+void Window::switchFullscreen() noexcept
+{
+    setFullscreen(!m_isFullscreen);
+}
+
+bool Window::isFullscreen() const noexcept
+{
+     return m_isFullscreen;
+}
