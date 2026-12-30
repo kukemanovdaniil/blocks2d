@@ -1,11 +1,10 @@
 #include "Engine.hpp"
 
 #include <glad/glad.h>
-#include <GLFW/glfw3.h>
-
 #include <memory>
 #include <glm/vec2.hpp>
 
+#include "engine/config/EngineConfig.hpp"
 #include "engine/input/InputManager.hpp"
 #include "src/engine/render/RenderManager.hpp"
 #include "src/engine/tick/TickManager.hpp"
@@ -21,9 +20,7 @@ bool Engine::init()
 {
     FileSystem::init();
     
-    const char* title = Config::CMake::FULL_TITLE;
-    
-    m_window = std::make_unique<Window>(1280, 720, title, true);
+    m_window = std::make_unique<Window>(EngineConfig::DEFAULT_WINDOW_SIZE.x, EngineConfig::DEFAULT_WINDOW_SIZE.y, EngineConfig::WINDOW_TITLE, true);
     if (!m_window->isValid())
     {
         return false;
@@ -42,10 +39,14 @@ bool Engine::init()
     m_stateManager = std::make_unique<StateManager>();
 
     m_inputManager = std::make_unique<InputManager>(m_window->getNativeWindow());
+
+    m_inputManager->bindKeyPressed(Key::F11, [this]() { m_window->switchFullscreen(); });
+    m_inputManager->bindKeyPressed(Key::F1,  [this]() { m_uiManager->switchVisible(); });
     
     m_context = std::make_unique<EngineContext>(EngineContext{ 
         *m_window,
         *m_renderManager,
+        *m_uiManager,
         *m_tickManager,
         *m_stateManager,
         *m_inputManager
@@ -67,22 +68,17 @@ void Engine::run()
 
         m_inputManager->update();
 
-        if (m_inputManager->isKeyPressed(GLFW_KEY_F11))
-        {
-            m_window->switchFullscreen();
-        }
-
         m_tickManager->update();
 
         while (m_tickManager->shouldTick())
         {
             m_stateManager->update();
         }
-        
+
         m_uiManager->beginFrame();
 
         m_stateManager->render();
-        
+
         m_uiManager->endFrame();
     
         m_window->swapBuffers();

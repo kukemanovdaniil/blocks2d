@@ -37,3 +37,18 @@ void UiManager::endFrame() const
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
+
+void UiManager::setVisible(bool visible) noexcept
+{
+    m_isVisible = visible;
+}
+
+void UiManager::switchVisible()
+{
+    setVisible(!m_isVisible);
+}
+
+bool UiManager::isVisible() const noexcept
+{
+    return m_isVisible;
+}

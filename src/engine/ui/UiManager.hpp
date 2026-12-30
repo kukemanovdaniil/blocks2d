@@ -11,6 +11,12 @@ public:
     UiManager(const UiManager&) = delete;
     UiManager& operator = (const UiManager&) = delete;
 
+    void setVisible(bool visible) noexcept;
+    void switchVisible();
+    bool isVisible() const noexcept;
+
     void beginFrame() const;
     void endFrame() const;
+private:
+    bool m_isVisible = true;
 };

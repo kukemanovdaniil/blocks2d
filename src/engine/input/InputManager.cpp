@@ -62,34 +62,76 @@ void InputManager::update()
 
     m_scrollDelta = m_scrollAccumulator;
     m_scrollAccumulator = 0.0f;
+
+    for (const auto& [key, callbacks] : m_pressedCallbacks)
+    {
+        if (isKeyPressed(key))
+        {
+            for (const auto& callback : callbacks)
+            {
+                callback();
+            }
+        }
+    }
 }
 
-bool InputManager::isKeyDown(int key) const noexcept
+bool InputManager::isKeyDown(Key key) const noexcept
 {
-    return (key >= 0 && key < MAX_KEYS) ? m_currentKeys[key] : false;
+    const auto code = static_cast<size_t>(key);
+    return (code < MAX_KEYS) ? m_currentKeys[code] : false;
 }
 
-bool InputManager::isKeyPressed(int key) const noexcept
+bool InputManager::isKeyPressed(Key key) const noexcept
 {
-    return (key >= 0 && key < MAX_KEYS) ? (m_currentKeys[key] && !m_previousKeys[key]) : false;
+    const auto code = static_cast<size_t>(key);
+    return (code < MAX_KEYS) ? (m_currentKeys[code] && !m_previousKeys[code]) : false;
 }
 
-bool InputManager::isKeyReleased(int key) const noexcept
+bool InputManager::isKeyReleased(Key key) const noexcept
 {
-    return (key >= 0 && key < MAX_KEYS) ? (!m_currentKeys[key] && m_previousKeys[key]) : false;
+    const auto code = static_cast<size_t>(key);
+    return (code < MAX_KEYS) ? (!m_currentKeys[code] && m_previousKeys[code]) : false;
 }
 
-bool InputManager::isMouseButtonDown(int button) const noexcept
+bool InputManager::isMouseButtonDown(MouseButton button) const noexcept
 {
-    return (button >= 0 && button < MAX_MOUSE_BUTTONS) ? m_currentMouse[button] : false;
+    const auto code = static_cast<size_t>(button);
+    return (code < MAX_MOUSE_BUTTONS) ? m_currentMouse[code] : false;
 }
 
-bool InputManager::isMouseButtonPressed(int button) const noexcept
+bool InputManager::isMouseButtonPressed(MouseButton button) const noexcept
 {
-    return (button >= 0 && button < MAX_MOUSE_BUTTONS) ? (m_currentMouse[button] && !m_previousMouse[button]) : false;
+    const auto code = static_cast<size_t>(button);
+    return (code < MAX_MOUSE_BUTTONS) ? (m_currentMouse[code] && !m_previousMouse[code]) : false;
 }
 
-bool InputManager::isMouseButtonReleased(int button) const noexcept
+bool InputManager::isMouseButtonReleased(MouseButton button) const noexcept
 {
-    return (button >= 0 && button < MAX_MOUSE_BUTTONS) ? (!m_currentMouse[button] && m_previousMouse[button]) : false;
+    const auto code = static_cast<size_t>(button);
+    return (code < MAX_MOUSE_BUTTONS) ? (!m_currentMouse[code] && m_previousMouse[code]) : false;
+}
+
+void InputManager::bindKeyPressed(Key key, std::function<void()> callback)
+{
+    if (callback)
+    {
+        m_pressedCallbacks[key].push_back(std::move(callback));
+    }
+}
+
+void InputManager::mapAction(std::string actionName, Key key)
+{
+    m_actionMap[std::move(actionName)] = key;
+}
+
+bool InputManager::isActionDown(const std::string& actionName) const
+{
+    const auto it = m_actionMap.find(actionName);
+    return (it != m_actionMap.end()) ? isKeyDown(it->second) : false;
+}
+
+bool InputManager::isActionPressed(const std::string& actionName) const
+{
+    const auto it = m_actionMap.find(actionName);
+    return (it != m_actionMap.end()) ? isKeyPressed(it->second) : false;
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(blocks2d VERSION 1.0.0 LANGUAGES C CXX)
+project(Blocks2D VERSION 1.0.0 LANGUAGES C CXX)
 
 set(PROJECT_STAGE "pre-alpha")
 
@@ -7,14 +7,11 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-if(PROJECT_STAGE STREQUAL "")
+if(NOT PROJECT_STAGE)
     set(PROJECT_FULL_TITLE "${PROJECT_NAME} ${PROJECT_VERSION}")
 else()
     set(PROJECT_FULL_TITLE "${PROJECT_NAME} ${PROJECT_VERSION} ${PROJECT_STAGE}")
 endif()
-
-
-
 
 # ==========================================
 # GLOBAL SETTINGS STATIC BUILD
@@ -22,11 +19,6 @@ endif()
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared libraries" FORCE)
 
 include(FetchContent)
-
-
-
-
-
 
 # ==========================================
 # FETCH GLFW
@@ -88,30 +80,9 @@ set(IMGUI_SOURCES
 )
 
 # ==========================================
-# FETCH FAST NOISE LITE
-# ==========================================
-FetchContent_Declare(
-    fastnoise_lite
-    GIT_REPOSITORY https://github.com/Auburn/FastNoiseLite
-    GIT_TAG v1.1.1
-    UPDATE_DISCONNECTED ON
-)
-FetchContent_MakeAvailable(fastnoise_lite)
-
-
-
-
-
-
-# ==========================================
 # FIND SYSTEM OPENGL
 # ==========================================
 find_package(OpenGL REQUIRED)
-
-
-
-
-
 
 # ==========================================
 # COLLECT PROJECT SOURCE FILES
@@ -122,32 +93,28 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
 )
 
-add_executable(Blocks2d ${PROJECT_SOURCES} ${IMGUI_SOURCES})
+add_executable(${PROJECT_NAME} ${PROJECT_SOURCES} ${IMGUI_SOURCES})
 
 configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/config/CMakeConfig.hpp.in"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/config/CMakeConfig.hpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/src/engine/config/CMakeConfig.hpp"
 )
 
-target_include_directories(Blocks2d PRIVATE 
+target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated"
     "${imgui_SOURCE_DIR}"
     "${imgui_SOURCE_DIR}/backends"
-    "${fastnoise_lite_SOURCE_DIR}/Cpp"
-    ${CMAKE_SOURCE_DIR}/libs/stb
-    ${CMAKE_SOURCE_DIR}/libs/json
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/stb"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/noise"
 )
-
-
-
-
-
 
 # ==========================================
 # LINK LIBRARIES
 # ==========================================
-target_link_libraries(Blocks2d PRIVATE
+target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
     glm::glm
     glad
@@ -155,34 +122,24 @@ target_link_libraries(Blocks2d PRIVATE
 )
 
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_link_libraries(Blocks2d PRIVATE stdc++exp)
+    target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
 endif()
-
-
-
-
-
 
 # ==========================================
 # OTHER FLAGS FOR BUILD
 # ==========================================
 if(WIN32)
-    target_link_options(Blocks2d PRIVATE 
-        "-static" 
-        "-static-libgcc" 
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "-static"
+        "-static-libgcc"
         "-static-libstdc++"
     )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_link_options(Blocks2d PRIVATE 
-        "-static-libgcc" 
+    target_link_options(${PROJECT_NAME} PRIVATE
+        "-static-libgcc"
         "-static-libstdc++"
     )
 endif()
-
-
-
-
-
 
 # ==========================================
 # FLAGS FOR BUILDS
@@ -191,40 +148,34 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
     include(CheckIPOSupported)
     check_ipo_supported(RESULT ipo_supported OUTPUT error)
     if(ipo_supported)
-        set_target_properties(Blocks2d PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
+        set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
     endif()
 
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(Blocks2d PRIVATE
-            -O2              
-            -march=x86-64       
+        target_compile_options(${PROJECT_NAME} PRIVATE
+            -O2
+            -march=x86-64
             -mtune=generic
             -fno-math-errno
             -ffunction-sections
             -fdata-sections
         )
-        
-        target_link_options(Blocks2d PRIVATE
-        "-Wl,--strip-all"
-        "-Wl,--gc-sections"
+
+        target_link_options(${PROJECT_NAME} PRIVATE
+            "-Wl,--strip-all"
+            "-Wl,--gc-sections"
         )
     endif()
 endif()
-
-
-
-
-
-
 
 # ==========================================
 # COPY RESOURCES TO BUILD DIRECTORY
 # ==========================================
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res")
-    add_custom_command(TARGET Blocks2d POST_BUILD
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/res"
-        "$<TARGET_FILE_DIR:Blocks2d>/res"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/res"
         COMMENT "Copying resources to build directory..."
     )
 endif()

@@ -13,6 +13,7 @@
 #include "src/engine/tick/TickManager.hpp"
 #include "src/game/states/MenuState.hpp"
 #include "src/engine/window/Window.hpp"
+#include "src/engine/ui/UiManager.hpp"
 
 GameState::GameState(WorldInfo worldInfo)
     : m_worldInfo(std::move(worldInfo))
@@ -64,6 +65,7 @@ void GameState::render()
 {
     auto& renderer = m_context->renderer;
     auto& window = m_context->window;
+    auto& uiManager = m_context->uiManager;
 
     renderer.clear(0.65f, 0.85f, 1.00f, 1.0f);
     
@@ -75,41 +77,44 @@ void GameState::render()
     }
     renderer.endScene();
 
-    ImGui::SetNextWindowPos(ImVec2(820.0f, 50.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(420.0f, 240.0f), ImGuiCond_FirstUseEver);
-
-    if (ImGui::Begin("Engine Stats & Camera"))
+    if (uiManager.isVisible())
     {
-        ImGuiIO& io = ImGui::GetIO();
-        const unsigned int fps = m_context->tickManager.getFPS();
-        ImGui::Text("FPS: %u (%.3f ms/frame)", fps, 1000.0f / (fps > 0 ? static_cast<float>(fps) : 1.0f));
-        ImGui::Text("Mouse Pos: (%.0f, %.0f)", io.MousePos.x, io.MousePos.y);
-
-        ImGui::SeparatorText("Camera 2D Controls");
-        if (ImGui::DragFloat2("Position (X, Y)", &m_camPos.x, 0.5f))
+        ImGui::SetNextWindowPos(ImVec2(820.0f, 50.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(420.0f, 240.0f), ImGuiCond_FirstUseEver);
+    
+        if (ImGui::Begin("Engine Stats & Camera"))
         {
-            m_camera.setPosition(m_camPos);
+            ImGuiIO& io = ImGui::GetIO();
+            const unsigned int fps = m_context->tickManager.getFPS();
+            ImGui::Text("FPS: %u (%.3f ms/frame)", fps, 1000.0f / (fps > 0 ? static_cast<float>(fps) : 1.0f));
+            ImGui::Text("Mouse Pos: (%.0f, %.0f)", io.MousePos.x, io.MousePos.y);
+    
+            ImGui::SeparatorText("Camera 2D Controls");
+            if (ImGui::DragFloat2("Position (X, Y)", &m_camPos.x, 0.5f))
+            {
+                m_camera.setPosition(m_camPos);
+            }
+            if (ImGui::DragFloat("Zoom", &m_camZoom, 0.05f, 0.1f, FLT_MAX))
+            {
+                m_camera.setZoom(m_camZoom);
+            }
+            if (ImGui::Button("Create chunk (on camera center)", ImVec2(-1.0f, 0.0f)))
+            {
+                glm::vec2 cameraPos = m_camera.getPosition();
+                m_worldManager.createChunk(glm::ivec2(cameraPos)/32);
+            }
+            if (ImGui::Button("Reset Camera", ImVec2(-1.0f, 0.0f)))
+            {
+                m_camPos = { 32.0f, 20.0f };
+                m_camZoom = 32.0f;
+                m_camera.setPosition(m_camPos);
+                m_camera.setZoom(m_camZoom);
+            }
+            if (ImGui::Button("main menu", ImVec2(-1.0f, 0.0f)))
+            {
+                m_context->stateManager.changeState(std::make_unique<MenuState>());
+            }
         }
-        if (ImGui::DragFloat("Zoom", &m_camZoom, 0.05f, 0.1f, FLT_MAX))
-        {
-            m_camera.setZoom(m_camZoom);
-        }
-        if (ImGui::Button("Create chunk (on camera center)", ImVec2(-1.0f, 0.0f)))
-        {
-            glm::vec2 cameraPos = m_camera.getPosition();
-            m_worldManager.createChunk(glm::ivec2(cameraPos)/32);
-        }
-        if (ImGui::Button("Reset Camera", ImVec2(-1.0f, 0.0f)))
-        {
-            m_camPos = { 32.0f, 20.0f };
-            m_camZoom = 32.0f;
-            m_camera.setPosition(m_camPos);
-            m_camera.setZoom(m_camZoom);
-        }
-        if (ImGui::Button("main menu", ImVec2(-1.0f, 0.0f)))
-        {
-            m_context->stateManager.changeState(std::make_unique<MenuState>());
-        }
+        ImGui::End();
     }
-    ImGui::End();
 }
