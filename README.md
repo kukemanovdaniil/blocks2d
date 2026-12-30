@@ -54,9 +54,8 @@ I started this project with two main goals in mind:
 | Key / Action | Description |
 | :--- | :--- |
 | Escape | Settings |
-| R | Change Build Mode |
-| Left Click | Place Block |
-| Right Click | Break Block |
+| Left Click | Place Tile |
+| Right Click | Break Tile |
 
 ### Hotkeys (global)
 | Key / Action | Description |
