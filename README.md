@@ -44,7 +44,6 @@ I started this project with two main goals in mind:
 | :--- | :--- |
 | A, D | Movement |
 | Space | Jump |
-| Left Shift | Sprint |
 
 ### Camera
 | Key / Action | Description |
