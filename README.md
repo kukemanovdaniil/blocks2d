@@ -81,7 +81,7 @@ I started this project with two main goals in mind:
 One of the main goals of Blocks2D is to keep the codebase clean and easy to follow. Instead of using global singletons, the engine relies on explicit dependency injection and a clear separation between game logic and rendering.
 
 <p align="left">
-  <img alt="Blocks2D Architecture" src="https://github.com/user-attachments/assets/80fc3eb4-befc-484d-8e67-2c6e1e3a9689" width="90%" />
+  <img src="https://github.com/user-attachments/assets/43857e64-b9c9-4ad7-b8ed-2a0733978861" width="90%" />
 </p>
 
 # Build
