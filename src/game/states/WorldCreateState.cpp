@@ -110,7 +110,7 @@ void WorldCreateState::onRender()
 
         if (ImGui::Button("Back", ImVec2(200, 40)))
         {
-            m_parent.setSubState(std::make_unique<WorldSelectState>(m_parent));
+            m_parent.popSubState();
         }
     }
     ImGui::End();

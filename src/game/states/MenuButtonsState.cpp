@@ -26,15 +26,12 @@ void MenuButtonsState::onRender()
 
         if (ImGui::Button("Worlds", ImVec2(200, 40)))
         {
-            m_parent.setSubState(std::make_unique<WorldSelectState>(m_parent));
+            m_parent.pushSubState(std::make_unique<WorldSelectState>(m_parent));
         }
-
+        
         if (ImGui::Button("Settings", ImVec2(200, 40)))
         {
-            // Передаем действие, которое выполнится при нажатии "Back" в настройках
-            m_parent.setSubState(std::make_unique<SettingsState>([&parent = m_parent]() {
-                parent.setSubState(std::make_unique<MenuButtonsState>(parent));
-            }));
+            m_parent.pushSubState(std::make_unique<SettingsState>(m_parent));
         }
 
         if (ImGui::Button("Exit", ImVec2(200, 40)))

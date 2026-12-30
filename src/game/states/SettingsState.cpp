@@ -1,9 +1,10 @@
 #include "SettingsState.hpp"
 
+#include <memory>
 #include "imgui.h"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/ui/UiManager.hpp"
-#include "src/engine/ui/UiWidgets.hpp"
+#include "src/game/states/CreditsState.hpp"
 
 void SettingsState::onRender()
 {
@@ -21,17 +22,14 @@ void SettingsState::onRender()
 
         if (ImGui::Button("Credits", ImVec2(200, 40)))
         {
-            
+            m_parent.pushSubState(std::make_unique<CreditsState>(m_parent));
         }
-        
-        Ui::TextCentered("Kukemanov Daniil | MPL-2.0");
+
+        ImGui::Separator();
 
         if (ImGui::Button("Back", ImVec2(200, 40)))
         {
-            if (m_onBack)
-            {
-                m_onBack();
-            }
+            m_parent.popSubState();
         }
     }
     ImGui::End();

@@ -1,6 +1,8 @@
-#include "src/engine/ui/UiWidgets.hpp"
+#include "UiWidgets.hpp"
+#include <imgui.h>
 
-void Ui::TextCentered(const char* label) {
+void Ui::TextCentered(const char* label)
+{
     float windowWidth = ImGui::GetWindowSize().x;
     float textWidth   = ImGui::CalcTextSize(label).x;
 

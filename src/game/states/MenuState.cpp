@@ -8,7 +8,7 @@
 void MenuState::onEnter()
 {
     Log::print("start MenuState");
-    setSubState(std::make_unique<MenuButtonsState>(*this));
+    pushSubState(std::make_unique<MenuButtonsState>(*this));
 }
 
 void MenuState::onExit()

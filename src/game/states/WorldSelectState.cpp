@@ -50,11 +50,11 @@ void WorldSelectState::onRender()
         ImGui::Separator();
         if (ImGui::Button("Create World", ImVec2(200, 40)))
         {
-            m_parent.setSubState(std::make_unique<WorldCreateState>(m_parent));
+            m_parent.pushSubState(std::make_unique<WorldCreateState>(m_parent));
         }
         if (ImGui::Button("Back", ImVec2(200, 40)))
         {
-            m_parent.setSubState(std::make_unique<MenuButtonsState>(m_parent));
+            m_parent.popSubState();
         }
     }
     ImGui::End();

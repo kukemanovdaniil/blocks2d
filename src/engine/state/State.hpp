@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 struct EngineContext;
 
@@ -14,37 +15,13 @@ public:
 
     [[nodiscard]] virtual bool blocksParentUpdate() const noexcept { return false; }
 
-    void update()
-    {
-        applyPendingSubState();
-        onUpdate();
+    void update();
+    void render();
 
-        if (m_subState)
-        {
-            m_subState->update();
-        }
-    }
-
-    void render()
-    {
-        onRender();
-
-        if (m_subState)
-        {
-            m_subState->render();
-        }
-    }
-
-    void setSubState(std::unique_ptr<State> nextSubState)
-    {
-        m_pendingSubState = std::move(nextSubState);
-    }
-
-    void clearSubState()
-    {
-        m_closeSubState = true;
-        m_pendingSubState.reset();
-    }
+    void pushSubState(std::unique_ptr<State> subState);
+    void popSubState();
+    void replaceSubState(std::unique_ptr<State> subState);
+    void clearSubStates();
 
     void setContext(EngineContext* context) noexcept { m_context = context; }
 
@@ -52,48 +29,16 @@ protected:
     virtual void onUpdate() {}
     virtual void onRender() {}
 
-    void cleanupSubStates()
-    {
-        if (m_subState)
-        {
-            m_subState->onExit();
-            m_subState.reset();
-        }
-        m_pendingSubState.reset();
-        m_closeSubState = false;
-    }
+    void cleanupSubStates();
 
     EngineContext* m_context = nullptr;
 
 private:
-    void applyPendingSubState()
-    {
-        if (m_closeSubState)
-        {
-            if (m_subState)
-            {
-                m_subState->onExit();
-                m_subState.reset();
-            }
-            m_closeSubState = false;
-        }
+    enum class PendingAction { None, Push, Pop, Replace, Clear };
 
-        if (!m_pendingSubState)
-        {
-            return;
-        }
+    void applyPendingAction();
 
-        if (m_subState)
-        {
-            m_subState->onExit();
-        }
-
-        m_subState = std::move(m_pendingSubState);
-        m_subState->setContext(m_context);
-        m_subState->onEnter();
-    }
-
-    std::unique_ptr<State> m_subState;
+    std::vector<std::unique_ptr<State>> m_subStates;
     std::unique_ptr<State> m_pendingSubState;
-    bool m_closeSubState = false;
+    PendingAction m_pendingAction = PendingAction::None;
 };
