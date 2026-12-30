@@ -1,23 +1,22 @@
 #pragma once
 
+#include <functional>
 #include <imgui.h>
 #include "src/engine/state/State.hpp"
-
-class MenuState;
 
 class SettingsState final : public State
 {
 public:
-    explicit SettingsState(MenuState& menu) noexcept : m_menu(menu) {}
+    explicit SettingsState(std::move_only_function<void()> onBack) noexcept
+        : m_onBack(std::move(onBack)) {}
 
-    void onEnter() override;
-    void onExit() override;
+    [[nodiscard]] bool blocksParentUpdate() const noexcept override { return true; }
 
-    void update() override;
-    void render() override;
+protected:
+    void onRender() override;
 
 private:
-    MenuState& m_menu;
+    std::move_only_function<void()> m_onBack;
 
     static constexpr ImGuiWindowFlags m_windowFlags =
         ImGuiWindowFlags_NoTitleBar |

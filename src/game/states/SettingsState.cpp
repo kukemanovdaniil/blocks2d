@@ -1,49 +1,38 @@
 #include "SettingsState.hpp"
 
-#include <ios>
-#include <memory>
-
 #include "imgui.h"
 #include "src/engine/EngineContext.hpp"
-#include "src/engine/window/Window.hpp"
-#include "src/game/states/MenuState.hpp"
 #include "src/engine/ui/UiManager.hpp"
-#include "src/game/states/MenuButtonsState.hpp"
 #include "src/engine/ui/UiWidgets.hpp"
 
-void SettingsState::onEnter()
+void SettingsState::onRender()
 {
-}
-
-void SettingsState::onExit()
-{
-}
-
-void SettingsState::update()
-{
-}
-
-void SettingsState::render()
-{
-    auto& window = m_context->window;
-    auto& uiManager = m_context->uiManager;
-
-    if (uiManager.isVisible())
+    if (!m_context->uiManager.isVisible())
     {
-        const ImGuiViewport* viewport = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    
-        if (ImGui::Begin("settings", nullptr, m_windowFlags))
-        {
-            ImGui::SeparatorText("Settings");
+        return;
+    }
 
-            Ui::TextCentered("KukemanovDaniil | MPL-2.0");
-    
-            if (ImGui::Button("Back", ImVec2(200, 40)))
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+
+    if (ImGui::Begin("settingsWindow", nullptr, m_windowFlags))
+    {
+        ImGui::SeparatorText("Settings");
+
+        if (ImGui::Button("Credits", ImVec2(200, 40)))
+        {
+            
+        }
+        
+        Ui::TextCentered("Kukemanov Daniil | MPL-2.0");
+
+        if (ImGui::Button("Back", ImVec2(200, 40)))
+        {
+            if (m_onBack)
             {
-                m_menu.setSubState(std::make_unique<MenuButtonsState>(m_menu));
+                m_onBack();
             }
         }
-        ImGui::End();
     }
+    ImGui::End();
 }

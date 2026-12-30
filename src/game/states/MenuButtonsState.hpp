@@ -3,21 +3,16 @@
 #include <imgui.h>
 #include "src/engine/state/State.hpp"
 
-class MenuState;
-
 class MenuButtonsState final : public State
 {
 public:
-    explicit MenuButtonsState(MenuState& menu) noexcept : m_menu(menu) {}
+    explicit MenuButtonsState(State& parent) noexcept : m_parent(parent) {}
 
-    void onEnter() override;
-    void onExit() override;
-
-    void update() override;
-    void render() override;
+protected:
+    void onRender() override;
 
 private:
-    MenuState& m_menu;
+    State& m_parent;
 
     static constexpr ImGuiWindowFlags m_windowFlags =
         ImGuiWindowFlags_NoTitleBar |

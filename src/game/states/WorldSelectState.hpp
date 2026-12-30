@@ -7,21 +7,18 @@
 #include "src/engine/state/State.hpp"
 #include "src/game/world/info/WorldInfo.hpp"
 
-class MenuState;
-
 class WorldSelectState final : public State
 {
 public:
-    explicit WorldSelectState(MenuState& menu) noexcept : m_menu(menu) {}
+    explicit WorldSelectState(State& parent) noexcept : m_parent(parent) {}
 
     void onEnter() override;
-    void onExit() override;
 
-    void update() override;
-    void render() override;
+protected:
+    void onRender() override;
 
 private:
-    MenuState& m_menu;
+    State& m_parent;
     std::vector<WorldInfo> m_worlds;
 
     static constexpr ImGuiWindowFlags m_windowFlags =

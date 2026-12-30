@@ -2,24 +2,24 @@
 
 #include <memory>
 
-#include "src/engine/state/State.hpp"
 #include "src/engine/render/camera/Camera2D.hpp"
 #include "src/engine/render/texture/Texture.hpp"
+#include "src/engine/state/State.hpp"
 #include "src/game/world/WorldManager.hpp"
 #include "src/game/world/chunk/render/ChunkRenderer.hpp"
 #include "src/game/world/info/WorldInfo.hpp"
-#include "src/game/world/storage/WorldStorage.hpp"
 
 class GameState final : public State
 {
 public:
     explicit GameState(WorldInfo worldInfo);
-    
+
     void onEnter() override;
     void onExit() override;
 
-    void update() override;
-    void render() override;
+protected:
+    void onUpdate() override;
+    void onRender() override;
 
 private:
     Camera2D m_camera;
