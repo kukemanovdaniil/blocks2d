@@ -22,6 +22,7 @@ public:
     void popSubState();
     void replaceSubState(std::unique_ptr<State> subState);
     void clearSubStates();
+    [[nodiscard]] bool hasSubStates() const noexcept { return !m_subStates.empty(); }
 
     void setContext(EngineContext* context) noexcept { m_context = context; }
 

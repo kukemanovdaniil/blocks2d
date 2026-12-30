@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <memory>
 
+#include "engine/input/InputManager.hpp"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/engine/log/Log.hpp"
@@ -12,6 +13,7 @@
 #include "src/engine/ui/UiManager.hpp"
 #include "src/game/states/MenuState.hpp"
 #include "src/game/world/storage/WorldStorage.hpp"
+#include "src/game/states/SettingsState.hpp"
 
 GameState::GameState(WorldInfo worldInfo)
     : m_worldInfo(std::move(worldInfo))
@@ -22,6 +24,17 @@ GameState::GameState(WorldInfo worldInfo)
 void GameState::onEnter()
 {
     Log::print("start GameState");
+
+    auto& inputManager = m_context->inputManager;
+
+    inputManager.bindKeyPressed(Key::Escape, [this]() {
+        if (hasSubStates()) {
+            clearSubStates();
+        } else {
+            pushSubState(std::make_unique<SettingsState>(*this));
+        }
+    });
+
 
     m_atlasTexture = std::make_unique<Texture>(
         FileSystem::getResPath("textures/blocksAtlas.png"),

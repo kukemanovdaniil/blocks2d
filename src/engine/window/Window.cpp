@@ -114,10 +114,8 @@ void Window::deleteWindow()
 
 void Window::processInput() const
 {
-    if (glfwGetKey(m_window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-        glfwSetWindowShouldClose(m_window, true);
-    }
 }
+
 bool Window::isValid()
 {
     return m_isInitialized;
