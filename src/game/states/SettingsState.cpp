@@ -4,6 +4,7 @@
 #include "imgui.h"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/ui/UiManager.hpp"
+#include "src/engine/ui/UiWidgets.hpp"
 #include "src/game/states/CreditsState.hpp"
 
 void SettingsState::onRender()
@@ -16,7 +17,7 @@ void SettingsState::onRender()
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::Begin("settingsWindow", nullptr, m_windowFlags))
+    if (Ui::BeginCenteredWindow("settingsWindow"))
     {
         ImGui::SeparatorText("Settings");
 

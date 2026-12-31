@@ -21,12 +21,4 @@ private:
     std::array<char, 32> m_seedBuffer{};
     std::array<char, 64> m_nameBuffer{};
     std::string m_errorMessage;
-
-    static constexpr ImGuiWindowFlags m_windowFlags =
-        ImGuiWindowFlags_NoTitleBar |
-        ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_AlwaysAutoResize |
-        ImGuiWindowFlags_NoSavedSettings;
 };

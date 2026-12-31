@@ -18,5 +18,7 @@ public:
     void beginFrame() const;
     void endFrame() const;
 private:
+    void applyCustomTheme();
+    
     bool m_isVisible = true;
 };

@@ -4,6 +4,7 @@
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/window/Window.hpp"
 #include "src/engine/ui/UiManager.hpp"
+#include "src/engine/ui/UiWidgets.hpp"
 #include "src/game/states/WorldSelectState.hpp"
 #include "src/game/states/SettingsState.hpp"
 
@@ -20,7 +21,7 @@ void MenuButtonsState::onRender()
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::Begin("mainMenuButtons", nullptr, m_windowFlags))
+    if (Ui::BeginCenteredWindow("menuButtons"))
     {
         ImGui::SeparatorText("Blocks2D");
 

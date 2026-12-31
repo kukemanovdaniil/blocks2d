@@ -2,7 +2,7 @@
 
 #include <glm/vec2.hpp>
 
-#include "src/engine/config/CMakeConfig.hpp"
+#include "src/engine/CMakeConfig.hpp"
 
 namespace EngineConfig
 {

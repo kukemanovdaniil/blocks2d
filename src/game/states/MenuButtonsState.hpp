@@ -13,12 +13,4 @@ protected:
 
 private:
     State& m_parent;
-
-    static constexpr ImGuiWindowFlags m_windowFlags =
-        ImGuiWindowFlags_NoTitleBar |
-        ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_AlwaysAutoResize |
-        ImGuiWindowFlags_NoSavedSettings;
 };

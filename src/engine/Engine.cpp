@@ -4,13 +4,13 @@
 #include <memory>
 #include <glm/vec2.hpp>
 
-#include "engine/config/EngineConfig.hpp"
-#include "engine/input/InputManager.hpp"
+#include "src/engine/EngineConfig.hpp"
+#include "src/engine/input/InputManager.hpp"
 #include "src/engine/render/RenderManager.hpp"
 #include "src/engine/tick/TickManager.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/game/states/MenuState.hpp"
-#include "src/engine/config/CMakeConfig.hpp"
+#include "src/engine/CMakeConfig.hpp"
 
 Engine::~Engine()
 {

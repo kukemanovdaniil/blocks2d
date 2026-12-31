@@ -12,5 +12,5 @@ protected:
     void onRender() override;
 
 private:
-    static constexpr float bgColor[4] = { 0.05f, 0.05f, 0.05f, 1.0f };
+    static constexpr float bgColor[4] = { 0.65f, 0.85f, 1.00f, 1.00f };
 };

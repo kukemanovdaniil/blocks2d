@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "engine/ui/UiWidgets.hpp"
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/state/StateManager.hpp"
 #include "src/engine/ui/UiManager.hpp"
@@ -28,7 +29,7 @@ void WorldSelectState::onRender()
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::Begin("worldsList", nullptr, m_windowFlags))
+    if (Ui::BeginCenteredWindow("worldsList"))
     {
         ImGui::SeparatorText("Worlds");
 

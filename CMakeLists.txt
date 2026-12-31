@@ -96,8 +96,8 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES} ${IMGUI_SOURCES})
 
 configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/config/CMakeConfig.hpp.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/generated/src/engine/config/CMakeConfig.hpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/CMakeConfig.hpp.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/src/engine/CMakeConfig.hpp"
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

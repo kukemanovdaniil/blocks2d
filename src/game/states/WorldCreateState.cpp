@@ -10,6 +10,7 @@
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/filesystem/FileSystem.hpp"
 #include "src/engine/state/StateManager.hpp"
+#include "src/engine/ui/UiWidgets.hpp"
 #include "src/engine/ui/UiManager.hpp"
 #include "src/game/states/GameState.hpp"
 #include "src/game/states/WorldSelectState.hpp"
@@ -58,7 +59,7 @@ void WorldCreateState::onRender()
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::Begin("createWorld", nullptr, m_windowFlags))
+    if (Ui::BeginCenteredWindow("createWorld"))
     {
         ImGui::SeparatorText("Create World");
         ImGui::Text("Name");

@@ -4,7 +4,7 @@
 #include "src/engine/EngineContext.hpp"
 #include "src/engine/ui/UiManager.hpp"
 #include "src/engine/ui/UiWidgets.hpp"
-#include "src/engine/config/EngineConfig.hpp"
+#include "src/engine/EngineConfig.hpp"
 
 void CreditsState::onRender()
 {
@@ -16,7 +16,7 @@ void CreditsState::onRender()
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 
-    if (ImGui::Begin("creditsWindow", nullptr, m_windowFlags))
+    if (Ui::BeginCenteredWindow("credits"))
     {
         ImGui::SeparatorText("Credits");
 
@@ -32,7 +32,8 @@ void CreditsState::onRender()
         ImGui::SeparatorText("Powered by");
         Ui::TextCentered("C++23 | OpenGL 3.3 | CMake");
         Ui::TextCentered("GLFW | GLAD | GLM | Dear ImGui");
-        Ui::TextCentered("FastNoiseLite | stb_image | nlohmann/json");
+        Ui::TextCentered("FastNoiseLite | stb_image");
+        Ui::TextCentered("nlohmann/json");
 
         ImGui::Spacing();
         ImGui::SeparatorText("Special Thanks");
